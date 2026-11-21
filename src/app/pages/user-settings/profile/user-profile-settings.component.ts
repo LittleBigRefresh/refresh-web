@@ -77,14 +77,17 @@ export class UserProfileSettingsComponent {
     constructor(private client: ClientService, private auth: AuthenticationService, protected layout: LayoutService, 
         private bannerService: BannerService, protected cd: ChangeDetectorRef) 
     {
+        this.layout.isMobile.subscribe(v => this.isMobile = v);
+    }
+
+    ngOnInit() {
         this.auth.user.subscribe(user => {
             if (user) {
                 this.updateInputs(user);
                 this.ownUser = user;
+                this.cd.detectChanges();
             }
         });
-
-        this.layout.isMobile.subscribe(v => this.isMobile = v);
     }
 
     checkDescriptionChanges() {

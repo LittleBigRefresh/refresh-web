@@ -94,10 +94,14 @@ export class UserComponent {
     selection: new FormControl(0)
   });
 
-  constructor(private auth: AuthenticationService, private client: ClientService, route: ActivatedRoute, protected layout: LayoutService,
+  constructor(private auth: AuthenticationService, protected client: ClientService, protected route: ActivatedRoute, protected layout: LayoutService,
     protected banner: BannerService, protected cd: ChangeDetectorRef
   ) {
-    route.params.subscribe(params => {
+    this.layout.isMobile.subscribe(v => this.isMobile = v);
+  }
+  
+  ngOnInit() {
+    this.route.params.subscribe(params => {
       const username: string | undefined = params['username'];
       const uuid: string | undefined = params['uuid'];
 
@@ -117,8 +121,6 @@ export class UserComponent {
         this.getPhotos(0);
       });
     });
-
-    this.layout.isMobile.subscribe(v => this.isMobile = v);
   }
 
   levelSelectionButtonClick() {
