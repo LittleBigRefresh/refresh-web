@@ -106,6 +106,13 @@ export class UserComponent {
       const uuid: string | undefined = params['uuid'];
 
       this.client.getUserByEitherLookup(username, uuid).subscribe(user => {
+        // nuke cache if user has changed
+        if (this.user != null && this.user!.userId !== user.userId) {
+          this.levelsPublishedByUser = undefined;
+          this.levelsHeartedByUser = undefined;
+          this.photosByUser = undefined;
+          this.photosWithUser = undefined;
+        }
         this.user = user;
         this.relations = user.ownRelations;
 
@@ -116,9 +123,9 @@ export class UserComponent {
           }
         });
 
-        this.cd.detectChanges();
         this.getLevels(0);
         this.getPhotos(0);
+        this.cd.detectChanges();
       });
     });
   }
