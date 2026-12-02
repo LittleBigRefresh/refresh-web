@@ -14,7 +14,7 @@ import { RadioButtonGroupComponent } from './radio-button-group.component';
         <app-dropdown-button [buttonText]="textPipe?.transform(value) ?? value"
             [buttonColor]="buttonColor" [enabled]="enabled" [menuWidth]="menuWidth">
 
-            <app-radio-button-group [ctrlName]="ctrlName" [buttonValues]="buttonValues" [textPipe]="textPipe"
+            <app-radio-button-group content [ctrlName]="ctrlName" [buttonValues]="buttonValues" [textPipe]="textPipe"
                 [form]="form" />
         </app-dropdown-button>
     `

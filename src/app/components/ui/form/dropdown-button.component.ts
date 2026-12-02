@@ -22,7 +22,9 @@ import { faChevronDown, faChevronUp } from '@fortawesome/free-solid-svg-icons';
                 (click)="onButtonClick()">
             </app-button>
             @if (enabled) {
-                <ng-content select="[content]"></ng-content>
+                <div content>
+                    <ng-content select="[content]"></ng-content>
+                </div>
             }
         </app-dropdown-menu>
     `
