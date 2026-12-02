@@ -18,7 +18,7 @@ import {FormGroup, ReactiveFormsModule} from "@angular/forms";
                 <label [for]=ctrlName class="text-base hyphens-manual pl-3">{{label}}</label>
             }
             @if (icon != null) {
-                <fa-icon [icon]="icon" [for]=ctrlName class="text-gentle pl-2 group-focus-within:text-secondary-bright transition-colors"></fa-icon>
+                <fa-icon [icon]="icon" class="text-gentle pl-2 group-focus-within:text-secondary-bright transition-colors"></fa-icon>
             }
         </div>
     `
