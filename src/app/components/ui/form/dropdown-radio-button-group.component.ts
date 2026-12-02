@@ -36,6 +36,8 @@ export class DropdownRadioButtonComponent {
     value: string | number = 0;
 
     ngOnInit() {
-        this.value = this.form.get(this.ctrlName)?.getRawValue() ?? this.buttonValues[0]
+        this.form.get(this.ctrlName)!.valueChanges.subscribe(value => {
+            this.value = value;
+        });
     }
 }

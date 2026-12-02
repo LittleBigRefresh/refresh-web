@@ -37,6 +37,6 @@ export class RadioButtonGroupComponent {
   buttonMappings: Map<string | number, string> = new Map<string | number, string>();
 
   onButtonClick(newValue: string | number) {
-    this.form.controls[this.ctrlName].setValue(newValue);
+    this.form.get(this.ctrlName)?.setValue(newValue);
   }
 }
