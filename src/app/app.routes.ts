@@ -19,8 +19,8 @@ export const routes: Routes = [
     },
     {
         path: 'levels/:category/user/:username',
-        loadComponent: () => import('./pages/level-user-listing/level-user-listing.component').then(x => x.LevelUserListingComponent),
-        data: {title: "Levels Related To User"}
+        loadComponent: () => import('./pages/user-level-listing/user-level-listing.component').then(x => x.UserLevelListingComponent),
+        data: {title: "User's Levels"}
     },
     {
         path: 'level/:id/:slug',
@@ -43,7 +43,7 @@ export const routes: Routes = [
     {
         path: 'level/:id/:slug/leaderboard',
         loadComponent: () => import('./pages/level-leaderboard/level-leaderboard.component').then(x => x.LevelLeaderboardComponent),
-        data: {title: "Unnamed Level"},
+        data: {title: "Level Leaderboard"},
     },
     {
         path: 'photos',
@@ -52,8 +52,8 @@ export const routes: Routes = [
     },
     {
         path: 'photos/:category/user/:username',
-        loadComponent: () => import('./pages/photo-user-listing/photo-user-listing.component').then(x => x.PhotoUserListingComponent),
-        data: {title: "Photos Related To User"},
+        loadComponent: () => import('./pages/user-photo-listing/user-photo-listing.component').then(x => x.UserPhotoListingComponent),
+        data: {title: "User's Photos"},
     },
     {
         path: 'photo/:id',
