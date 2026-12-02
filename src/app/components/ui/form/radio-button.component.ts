@@ -12,7 +12,7 @@ import {FormGroup, ReactiveFormsModule} from "@angular/forms";
             <input type="radio" [id]=id [formControlName]="ctrlName" [name]="ctrlName" [value]=value class="cursor-pointer outline-hidden bg-teritary placeholder:text-gentle placeholder:italic" [required]="required">
             
             @if (label.length > 0) {
-                <label [for]=id class="text-base hyphens-manual ml-3 cursor-pointer">{{label}}</label>
+                <label [for]=id class="text-base hyphens-manual pl-3 cursor-pointer">{{label}}</label>
             }
         </div>
     `
