@@ -50,7 +50,7 @@ export class UserComponent {
   protected isMobile: boolean = false;
 
   constructor(private auth: AuthenticationService, protected client: ClientService, protected route: ActivatedRoute, protected layout: LayoutService,
-    protected banner: BannerService, protected cd: ChangeDetectorRef, protected photoCategoryPipe: PhotoCategoryPipe
+    protected banner: BannerService, protected cd: ChangeDetectorRef
   ) {
     this.layout.isMobile.subscribe(v => this.isMobile = v);
   }
