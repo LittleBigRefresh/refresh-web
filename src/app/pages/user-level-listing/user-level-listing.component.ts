@@ -18,6 +18,7 @@ import { Level } from '../../api/types/levels/level';
 import { InfiniteScrollerComponent } from '../../components/ui/infinite-scroller.component';
 import { LevelCategoryPipe } from '../../pipes/level-category.pipe';
 import { FormControl, FormGroup } from '@angular/forms';
+import { DarkContainerComponent } from '../../components/ui/dark-container.component';
 
 @Component({
     selector: 'app-user-level-listing',
@@ -28,7 +29,8 @@ import { FormControl, FormGroup } from '@angular/forms';
     DropdownRadioButtonComponent,
     UserLinkComponent,
     LevelPreviewComponent,
-    InfiniteScrollerComponent
+    InfiniteScrollerComponent,
+    DarkContainerComponent,
 ],
     templateUrl: './user-level-listing.component.html',
     providers: [
@@ -58,10 +60,14 @@ export class UserLevelListingComponent {
     protected readonly isBrowser: boolean;
 
     constructor(protected client: ClientService, protected categoryPipe: LevelCategoryPipe,
-        protected banner: BannerService, private route: ActivatedRoute, @Inject(PLATFORM_ID) platformId: Object,
+        protected banner: BannerService, protected route: ActivatedRoute, @Inject(PLATFORM_ID) platformId: Object,
         protected cd: ChangeDetectorRef
     ) {
-        route.params.subscribe(params => {
+        this.isBrowser = isPlatformBrowser(platformId);
+    }
+
+    ngOnInit() {
+        this.route.params.subscribe(params => {
             const username: string | undefined = params['username'];
             const category: string | undefined = params['levelCategory'];
 
@@ -98,8 +104,6 @@ export class UserLevelListingComponent {
                 });
             }
         });
-
-        this.isBrowser = isPlatformBrowser(platformId);
     }
 
     loadNextPage() {

@@ -62,10 +62,14 @@ export class LevelLeaderboardComponent {
     protected readonly isBrowser: boolean;
 
     constructor(protected client: ClientService,
-        protected banner: BannerService, private route: ActivatedRoute, @Inject(PLATFORM_ID) platformId: Object,
+        protected banner: BannerService, protected route: ActivatedRoute, @Inject(PLATFORM_ID) platformId: Object,
         protected slug: SlugPipe, protected scoreTypePipe: ScoreTypePipe, protected cd: ChangeDetectorRef
     ) {
-        route.params.subscribe(params => {
+        this.isBrowser = isPlatformBrowser(platformId);
+    }
+
+    ngOnInit() {
+        this.route.params.subscribe(params => {
             const levelId: number = +params['id'];
             let scoreType: number | undefined = params['scoreType'];
 
@@ -95,8 +99,6 @@ export class LevelLeaderboardComponent {
                 }
             });
         });
-
-        this.isBrowser = isPlatformBrowser(platformId);
     }
 
     loadNextPage() {

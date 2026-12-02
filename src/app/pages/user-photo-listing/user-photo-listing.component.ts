@@ -58,10 +58,14 @@ export class UserPhotoListingComponent {
     protected readonly isBrowser: boolean;
 
     constructor(protected client: ClientService, protected categoryPipe: PhotoCategoryPipe,
-        protected banner: BannerService, private route: ActivatedRoute, @Inject(PLATFORM_ID) platformId: Object,
+        protected banner: BannerService, protected route: ActivatedRoute, @Inject(PLATFORM_ID) platformId: Object,
         protected cd: ChangeDetectorRef
     ) {
-        route.params.subscribe(params => {
+        this.isBrowser = isPlatformBrowser(platformId);
+    }
+
+    ngOnInit() {
+        this.route.params.subscribe(params => {
             const username: string | undefined = params['username'];
             const category: string | undefined = params['photoCategory'];
 
@@ -98,8 +102,6 @@ export class UserPhotoListingComponent {
                 });
             }
         });
-
-        this.isBrowser = isPlatformBrowser(platformId);
     }
 
     loadNextPage() {

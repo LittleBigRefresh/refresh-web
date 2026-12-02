@@ -37,7 +37,9 @@
                 @if (isPreview) {
                     @for (level of currentList.data; track level.levelId) {
                         <div class="py-1.5">
-                            <app-level-preview [level]="level" />
+                            <app-dark-container>
+                                <app-level-preview [level]="level" />
+                            </app-dark-container>
                         </div>
                     }
                 }
