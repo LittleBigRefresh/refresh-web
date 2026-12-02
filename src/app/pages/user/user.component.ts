@@ -1,4 +1,4 @@
-import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { Component, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
 import {User} from "../../api/types/users/user";
 import {ClientService} from "../../api/client.service";
 import { ActivatedRoute, RouterLink } from "@angular/router";
@@ -94,29 +94,40 @@ export class UserComponent {
     selection: new FormControl(0)
   });
 
-  constructor(private auth: AuthenticationService, private client: ClientService, route: ActivatedRoute, protected layout: LayoutService,
-    protected banner: BannerService
+  constructor(private auth: AuthenticationService, protected client: ClientService, protected route: ActivatedRoute, protected layout: LayoutService,
+    protected banner: BannerService, protected cd: ChangeDetectorRef
   ) {
-    route.params.subscribe(params => {
+    this.layout.isMobile.subscribe(v => this.isMobile = v);
+  }
+  
+  ngOnInit() {
+    this.route.params.subscribe(params => {
       const username: string | undefined = params['username'];
       const uuid: string | undefined = params['uuid'];
 
       this.client.getUserByEitherLookup(username, uuid).subscribe(user => {
+        // nuke cache if user has changed
+        if (this.user != null && this.user!.userId !== user.userId) {
+          this.levelsPublishedByUser = undefined;
+          this.levelsHeartedByUser = undefined;
+          this.photosByUser = undefined;
+          this.photosWithUser = undefined;
+        }
         this.user = user;
         this.relations = user.ownRelations;
 
         this.auth.user.subscribe(user => {
           if(user) {
             this.ownUser = user;
+            this.cd.detectChanges();
           }
         });
 
         this.getLevels(0);
         this.getPhotos(0);
+        this.cd.detectChanges();
       });
     });
-
-    this.layout.isMobile.subscribe(v => this.isMobile = v);
   }
 
   levelSelectionButtonClick() {
@@ -149,6 +160,7 @@ export class UserComponent {
 
     this.client.getLevelsInCategory(this.levelSelectionString, 0, 5, {u: this.user.username}).subscribe({
       error: error => {
+        // TODO show on component instead
         const apiError: RefreshApiError | undefined = error.error?.error;
         this.banner.warn("Failed to get levels", apiError == null ? error.message : apiError.message);
       },
@@ -164,6 +176,7 @@ export class UserComponent {
         }
 
         this.currentLevels = levelPage;
+        this.cd.detectChanges();
       }
     });
   }
@@ -207,6 +220,7 @@ export class UserComponent {
     
     this.client.getPhotosRelatedToUserUuid(this.user.userId, this.photoSelectionString, 0, 2).subscribe({
       error: error => {
+        // TODO show on component instead
         const apiError: RefreshApiError | undefined = error.error?.error;
         this.banner.warn("Failed to get photos with user", apiError == null ? error.message : apiError.message);
       },
@@ -222,6 +236,7 @@ export class UserComponent {
         }
 
         this.currentPhotos = photoPage;
+        this.cd.detectChanges();
       }
     });
   }
