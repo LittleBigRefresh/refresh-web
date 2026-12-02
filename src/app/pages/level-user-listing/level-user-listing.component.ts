@@ -11,17 +11,16 @@ import {defaultListInfo, RefreshApiListInfo} from "../../api/refresh-api-list-in
 import {InfiniteScrollerComponent} from "../../components/ui/infinite-scroller.component";
 import { User } from '../../api/types/users/user';
 import { UserLinkComponent } from "../../components/ui/text/links/user-link.component";
-import { RadioButtonComponent } from "../../components/ui/form/radio-button.component";
-import { DropdownMenuComponent } from "../../components/ui/form/dropdown-menu.component";
-import { ButtonComponent } from "../../components/ui/form/button.component";
 import { ContainerHeaderComponent } from "../../components/ui/container-header.component";
 import { FormControl, FormGroup } from '@angular/forms';
-import { ListWithData } from '../../api/list-with-data';
 import { BannerService } from '../../banners/banner.service';
 import { faChevronDown, faChevronUp } from '@fortawesome/free-solid-svg-icons';
 import { isPlatformBrowser } from '@angular/common';
 import { RefreshApiError } from '../../api/refresh-api-error';
 import { CachedListWithData } from '../../api/cached-list-with-data';
+import { DropdownRadioButtonComponent } from '../../components/ui/form/dropdown-radio-button-group.component';
+import { LevelCategoryPipe } from '../../pipes/level-category.pipe';
+import { LevelCategoryRoute } from '../../api/types/levels/level-category-route';
 
 @Component({
     selector: 'app-level-user-listing',
@@ -32,11 +31,12 @@ import { CachedListWithData } from '../../api/cached-list-with-data';
     ContainerComponent,
     InfiniteScrollerComponent,
     UserLinkComponent,
-    RadioButtonComponent,
-    DropdownMenuComponent,
-    ButtonComponent,
-    ContainerHeaderComponent
+    ContainerHeaderComponent,
+    DropdownRadioButtonComponent,
 ],
+    providers: [
+      LevelCategoryPipe
+    ],
     changeDetection: ChangeDetectionStrategy.Eager,
     templateUrl: './level-user-listing.component.html'
 })
@@ -59,7 +59,7 @@ export class LevelUserListingComponent implements Scrollable {
   protected readonly isBrowser: boolean;
 
   constructor(private client: ClientService, protected banner: BannerService, private route: ActivatedRoute, @Inject(PLATFORM_ID) platformId: Object,
-    protected cd: ChangeDetectorRef
+    protected cd: ChangeDetectorRef, protected levelCategoryPipe: LevelCategoryPipe
   ) {
     route.params.subscribe(params => {
       const username: string | undefined = params['username'];
@@ -186,4 +186,5 @@ export class LevelUserListingComponent implements Scrollable {
 
   protected readonly faChevronDown = faChevronDown;
   protected readonly faChevronUp = faChevronUp;
+  protected readonly levelCategoryRoute = LevelCategoryRoute;
 }

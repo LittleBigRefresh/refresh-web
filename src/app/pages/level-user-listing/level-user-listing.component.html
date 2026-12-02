@@ -3,20 +3,11 @@
     <div class="flex flex-col gap-y-2 pb-4">
       <div class="flex flex-row flex-wrap gap-x-3 align-center">
         <app-page-title title="Levels "></app-page-title>
-        <app-dropdown-menu [showMenu]="showLevelDropdown" offsets="top-9 -left-5" [width]="56">
-          <app-button trigger
-              class="w-42"
-              additionalButtonClasses="flex flex-shrink justify-evenly flex-grow text-nowrap"
-              [text]="getLevelSelectionText(filterForm.controls.selection.getRawValue()!)"
-              [icon]="showLevelDropdown ? faChevronUp : faChevronDown"
-              color="bg-secondary"
-              (click)="levelSelectionButtonClick()">
-          </app-button>
-          <div content>
-              <app-radio-button [label]="getLevelSelectionText(0)" [form]="filterForm" ctrlName="selection" id="l0" [value]='0' (click)="setLevelSelection(0)"></app-radio-button>
-              <app-radio-button [label]="getLevelSelectionText(1)" [form]="filterForm" ctrlName="selection" id="l1" [value]='1' (click)="setLevelSelection(1)"></app-radio-button>
-          </div>
-          </app-dropdown-menu>
+        <app-dropdown-radio-button-group ctrlName="levelCategories" [buttonValues]="[
+            levelCategoryRoute.ByUser,
+            levelCategoryRoute.HeartedByUser,
+          ]" [textPipe]="levelCategoryPipe" [control]="filterForm.controls.selection">
+        </app-dropdown-radio-button-group>
         <app-user-link class="content-center text-[20px]" [user]="user"></app-user-link>
         <span class="content-center text-sm italic text-gentle text-base">({{this.listInfo.totalItems}} in total)</span>
       </div>

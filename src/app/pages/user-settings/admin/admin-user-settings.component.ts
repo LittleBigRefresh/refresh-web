@@ -19,8 +19,6 @@ import { TextAreaComponent } from "../../../components/ui/form/textarea.componen
 import { TwoPaneLayoutComponent } from "../../../components/ui/layouts/two-pane-layout.component";
 import { ContainerComponent } from "../../../components/ui/container.component";
 import { PaneTitleComponent } from "../../../components/ui/text/pane-title.component";
-import { DropdownMenuComponent } from "../../../components/ui/form/dropdown-menu.component";
-import { RadioButtonComponent } from "../../../components/ui/form/radio-button.component";
 import { RolePipe } from "../../../pipes/role.pipe";
 import { DividerComponent } from "../../../components/ui/divider.component";
 import { TextboxComponent } from "../../../components/ui/form/textbox.component";
@@ -30,6 +28,7 @@ import { PunishUserRequest } from "../../../api/types/moderation/punish-user-req
 import { ConfirmationDialogComponent } from "../../../components/ui/confirmation-dialog.component";
 import { DarkContainerComponent } from "../../../components/ui/dark-container.component";
 import { UserAvatarComponent } from "../../../components/ui/photos/user-avatar.component";
+import { DropdownRadioButtonComponent } from "../../../components/ui/form/dropdown-radio-button-group.component";
 
 @Component({
     selector: 'app-admin-user-settings',
@@ -43,15 +42,14 @@ import { UserAvatarComponent } from "../../../components/ui/photos/user-avatar.c
     TwoPaneLayoutComponent,
     ContainerComponent,
     PaneTitleComponent,
-    DropdownMenuComponent,
-    RadioButtonComponent,
     DividerComponent,
     TextboxComponent,
     LabelComponent,
     ConfirmationDialogComponent,
     DarkContainerComponent,
     ReactiveFormsModule,
-    UserAvatarComponent
+    UserAvatarComponent,
+    DropdownRadioButtonComponent,
 ],
     providers: [
         RolePipe
@@ -546,4 +544,5 @@ export class AdminUserSettingsComponent {
     protected readonly faListOl = faListOl;
     protected readonly faComment = faComment;
     protected readonly faStar = faStar;
+    protected readonly userRoles = UserRoles;
 }

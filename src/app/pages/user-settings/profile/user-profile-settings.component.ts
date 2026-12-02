@@ -21,9 +21,10 @@ import { ButtonComponent } from "../../../components/ui/form/button.component";
 import { BannerService } from "../../../banners/banner.service";
 import { RefreshApiError } from "../../../api/refresh-api-error";
 import { CheckboxComponent } from "../../../components/ui/form/checkbox.component";
-import { RadioButtonComponent } from "../../../components/ui/form/radio-button.component";
+import { RadioButtonGroupComponent } from "../../../components/ui/form/radio-button-group.component";
 import { ContentVisibility } from "../../../api/types/content-visibility";
 import { RouterLinkComponent } from "../../../components/ui/text/links/router-link.component";
+import { ContentVisibilityPipe } from "../../../pipes/content-visibility.pipe";
 
 @Component({
     selector: 'app-user-profile-settings',
@@ -39,9 +40,12 @@ import { RouterLinkComponent } from "../../../components/ui/text/links/router-li
     UserAvatarComponent,
     ButtonComponent,
     CheckboxComponent,
-    RadioButtonComponent,
+    RadioButtonGroupComponent,
     RouterLinkComponent
 ],
+    providers: [
+        ContentVisibilityPipe
+    ],
     templateUrl: './user-profile-settings.component.html',
     changeDetection: ChangeDetectionStrategy.Eager,
     styles: ``
@@ -75,7 +79,7 @@ export class UserProfileSettingsComponent {
     protected isMobile: boolean = false;
 
     constructor(private client: ClientService, private auth: AuthenticationService, protected layout: LayoutService, 
-        private bannerService: BannerService, protected cd: ChangeDetectorRef) 
+        private bannerService: BannerService, protected cd: ChangeDetectorRef, protected visibilityPipe: ContentVisibilityPipe) 
     {
         this.layout.isMobile.subscribe(v => this.isMobile = v);
     }
@@ -207,4 +211,5 @@ export class UserProfileSettingsComponent {
 
     protected readonly faPencil = faPencil;
     protected readonly faFloppyDisk = faFloppyDisk;
+    protected readonly contentVisibility = ContentVisibility;
 }

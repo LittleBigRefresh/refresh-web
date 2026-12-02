@@ -29,16 +29,14 @@ import { OriginalPublisherRouterLink } from "../../components/ui/text/links/orig
 import { LargerLabelComponent } from "../../components/ui/info/larger-label.component";
 import { TooltipComponent } from "../../components/ui/text/tooltip.component";
 import { FormControl, FormGroup } from '@angular/forms';
-import { ButtonComponent } from '../../components/ui/form/button.component';
-import { RadioButtonComponent } from '../../components/ui/form/radio-button.component';
 import { ScoreTypePipe } from '../../pipes/score-type.pipe';
 import { LevelType } from '../../api/types/levels/level-type';
-import { DropdownMenuComponent } from "../../components/ui/form/dropdown-menu.component";
 import { faChevronDown, faChevronUp } from '@fortawesome/free-solid-svg-icons';
 import { ScorePreviewComponent } from "../../components/items/score-preview.component";
 import { Score } from '../../api/types/levels/score';
 import { BannerService } from '../../banners/banner.service';
 import { RefreshApiError } from '../../api/refresh-api-error';
+import { DropdownRadioButtonComponent } from '../../components/ui/form/dropdown-radio-button-group.component';
 
 
 @Component({
@@ -63,11 +61,8 @@ import { RefreshApiError } from '../../api/refresh-api-error';
     OriginalPublisherRouterLink,
     LargerLabelComponent,
     TooltipComponent,
-    ButtonComponent,
-    RadioButtonComponent,
-    DropdownMenuComponent,
-    ScoreTypePipe,
-    ScorePreviewComponent
+    ScorePreviewComponent,
+    DropdownRadioButtonComponent,
 ],
     providers: [
         SlugPipe,
@@ -94,7 +89,8 @@ export class LevelComponent {
 
   constructor(private embed: EmbedService, private client: ClientService, private slug: SlugPipe,
               route: ActivatedRoute, protected layout: LayoutService, private auth: AuthenticationService,
-              @Inject(PLATFORM_ID) platformId: Object, protected banner: BannerService, protected cd: ChangeDetectorRef)
+              @Inject(PLATFORM_ID) platformId: Object, protected banner: BannerService, protected cd: ChangeDetectorRef,
+              protected scoreTypePipe: ScoreTypePipe)
   {
     this.isBrowser = isPlatformBrowser(platformId);
     route.params.subscribe(params => {

@@ -1,20 +1,17 @@
 import {Component, Inject, PLATFORM_ID, ChangeDetectionStrategy, ChangeDetectorRef} from '@angular/core';
 import {Level} from "../../api/types/levels/level";
 import {ClientService, defaultPageSize} from "../../api/client.service";
-import {ActivatedRoute, Params, Router} from "@angular/router";
-import { AsyncPipe, isPlatformBrowser, NgClass } from "@angular/common";
+import {ActivatedRoute, Router} from "@angular/router";
+import { isPlatformBrowser } from "@angular/common";
 import {LayoutService} from "../../services/layout.service";
 import {AuthenticationService} from "../../api/authentication.service";
 import { ExtendedUser } from '../../api/types/users/extended-user';
 import { UserRoles } from '../../api/types/users/user-roles';
 import { PageTitleComponent } from "../../components/ui/text/page-title.component";
-import { ButtonComponent } from "../../components/ui/form/button.component";
 import { faChevronDown, faChevronUp, faTrash, faUser, faUsers } from '@fortawesome/free-solid-svg-icons';
 import { FormControl, FormGroup } from '@angular/forms';
 import { BannerService } from '../../banners/banner.service';
 import { RefreshApiError } from '../../api/refresh-api-error';
-import { RadioButtonComponent } from "../../components/ui/form/radio-button.component";
-import { DropdownMenuComponent } from "../../components/ui/form/dropdown-menu.component";
 import { SlugPipe } from '../../pipes/slug.pipe';
 import { Score } from '../../api/types/levels/score';
 import { ScoreTypePipe } from '../../pipes/score-type.pipe';
@@ -25,19 +22,17 @@ import { LevelLinkComponent } from "../../components/ui/text/links/level-link.co
 import { ContainerHeaderComponent } from "../../components/ui/container-header.component";
 import { LevelType } from '../../api/types/levels/level-type';
 import { ListWithData } from '../../api/list-with-data';
+import { DropdownRadioButtonComponent } from '../../components/ui/form/dropdown-radio-button-group.component';
 
 @Component({
     selector: 'app-level-leaderboard',
     imports: [
     PageTitleComponent,
-    ButtonComponent,
-    RadioButtonComponent,
-    DropdownMenuComponent,
     InfiniteScrollerComponent,
     ScorePreviewComponent,
-    ScoreTypePipe,
     LevelLinkComponent,
-    ContainerHeaderComponent
+    ContainerHeaderComponent,
+    DropdownRadioButtonComponent,
 ],
     providers: [
         SlugPipe,
@@ -68,7 +63,7 @@ export class LevelLeaderboardComponent {
 
   constructor(private client: ClientService, protected banner: BannerService, route: ActivatedRoute, 
               protected layout: LayoutService, private auth: AuthenticationService, protected cd: ChangeDetectorRef,
-              @Inject(PLATFORM_ID) platformId: Object, private router: Router, private slug: SlugPipe)
+              @Inject(PLATFORM_ID) platformId: Object, private router: Router, private slug: SlugPipe, protected scoreTypePipe: ScoreTypePipe)
   {
     this.isBrowser = isPlatformBrowser(platformId);
 

@@ -31,20 +31,11 @@
                     </a>
                     <span class="text-sm italic text-gentle text-base">({{this.currentLevels.listInfo.totalItems}} in total)</span>
                 </app-pane-title>
-                <app-dropdown-menu [showMenu]="showLevelDropdown" offsets="top-9 -left-7" [width]="60">
-                    <app-button trigger
-                        class="w-48"
-                        additionalButtonClasses="flex flex-shrink justify-evenly flex-grow w-48 text-nowrap"
-                        [text]="getLevelSelectionText(levelForm.controls.selection.getRawValue()!)"
-                        [icon]="showLevelDropdown ? faChevronUp : faChevronDown"
-                        color="bg-secondary"
-                        (click)="levelSelectionButtonClick()">
-                    </app-button>
-                    <div content>
-                        <app-radio-button [label]="getLevelSelectionText(0)" [form]="levelForm" ctrlName="selection" id="l0" [value]='0' (click)="getLevels(0)"></app-radio-button>
-                        <app-radio-button [label]="getLevelSelectionText(1)" [form]="levelForm" ctrlName="selection" id="l1" [value]='1' (click)="getLevels(1)"></app-radio-button>
-                    </div>
-                </app-dropdown-menu>
+               <app-dropdown-radio-button-group ctrlName="levelCategories" [buttonValues]="[
+                        levelCategoryRoute.ByUser,
+                        levelCategoryRoute.HeartedByUser,
+                    ]" [textPipe]="levelCategoryPipe" [control]="levelForm.controls.selection">
+                </app-dropdown-radio-button-group>
             </div>
             <app-divider></app-divider>
             @if (currentLevels.data.length > 0) {
@@ -71,20 +62,11 @@
                     </a>
                     <span class="text-sm italic text-gentle text-base">({{this.currentPhotos.listInfo.totalItems}} in total)</span>
                 </app-pane-title>
-                <app-dropdown-menu [showMenu]="showPhotoDropdown" offsets="top-9 -left-2" [width]="56">
-                    <app-button trigger
-                        class="w-48"
-                        additionalButtonClasses="flex flex-shrink justify-evenly flex-grow text-nowrap"
-                        [text]="getPhotoSelectionText(photoForm.controls.selection.getRawValue()!)"
-                        [icon]="showPhotoDropdown ? faChevronUp : faChevronDown"
-                        color="bg-secondary"
-                        (click)="photoSelectionButtonClick()">
-                    </app-button>
-                    <div content>
-                        <app-radio-button [label]="getPhotoSelectionText(0)" [form]="photoForm" ctrlName="selection" id="p0" [value]='0' (click)="getPhotos(0)"></app-radio-button>
-                        <app-radio-button [label]="getPhotoSelectionText(1)" [form]="photoForm" ctrlName="selection" id="p1" [value]='1' (click)="getPhotos(1)"></app-radio-button>
-                    </div>
-                </app-dropdown-menu>
+                <app-dropdown-radio-button-group ctrlName="photoCategories" [buttonValues]="[
+                        photoCategoryRoute.ByUser,
+                        photoCategoryRoute.WithUser,
+                    ]" [textPipe]="photoCategoryPipe" [control]="photoForm.controls.selection">
+                </app-dropdown-radio-button-group>
             </div>
             <app-divider></app-divider>
             @if (currentPhotos.data.length > 0) {

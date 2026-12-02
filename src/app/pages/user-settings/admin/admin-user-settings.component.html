@@ -71,23 +71,14 @@
             @else {
                 <div class="flex flex-row flex-wrap gap-x-4">
                     <p class="text-2xl content-center">Role:</p>
-                    <app-dropdown-menu [showMenu]="showRoleMenu" offsets="top-9 " [width]="32">
-                        <app-button trigger
-                            additionalButtonClasses="flex flex-shrink justify-evenly flex-grow text-nowrap"
-                            [text]="metadataForm.controls.role.getRawValue()! | role"
-                            [icon]="showRoleMenu ? faChevronUp : faChevronDown"
-                            color="bg-primary"
-                            (click)="roleDropdownButtonClick()">
-                        </app-button>
-                        <div class="" content>
-                            <app-radio-button label="Admin" [form]="metadataForm" ctrlName="role" id="r0" [value]='adminValue' (click)="setRole(adminValue)"></app-radio-button>
-                            <app-radio-button label="Moderator" [form]="metadataForm" ctrlName="role" id="r1" [value]='moderatorValue' (click)="setRole(moderatorValue)"></app-radio-button>
-                            <app-radio-button label="Curator" [form]="metadataForm" ctrlName="role" id="r2" [value]='curatorValue' (click)="setRole(curatorValue)"></app-radio-button>
-                            <app-radio-button label="Trusted" [form]="metadataForm" ctrlName="role" id="r3" [value]='trustedValue' (click)="setRole(trustedValue)"></app-radio-button>
-                            <app-radio-button label="User" [form]="metadataForm" ctrlName="role" id="r4" [value]='userValue' (click)="setRole(userValue)"></app-radio-button>
-                            <!-- all roles below cannot be set this way -->
-                        </div>
-                    </app-dropdown-menu>
+                    <app-dropdown-radio-button-group ctrlName="userRole" [buttonValues]="[
+                            userRoles.Admin,
+                            userRoles.Moderator,
+                            userRoles.Curator,
+                            userRoles.Trusted,
+                            userRoles.User,
+                        ]" [textPipe]="role" [control]="metadataForm.controls.role">
+                    </app-dropdown-radio-button-group>
                 </div>
             }
         </div>

@@ -1,4 +1,4 @@
-import {Component, Input, model, PipeTransform} from '@angular/core';
+import {Component, Input, PipeTransform} from '@angular/core';
 import {FormControl, ReactiveFormsModule} from "@angular/forms";
 import { RadioButtonComponent } from './radio-button.component';
 
@@ -33,10 +33,10 @@ export class RadioButtonGroupComponent {
   @Input({required: true}) buttonValues: string[] | number[] = [];
   @Input() textPipe: PipeTransform | undefined;
 
-  @Input({required: true}) radioFormControl: FormControl = null!;
+  @Input({required: true}) control: FormControl = null!;
   buttonMappings: Map<string | number, string> = new Map<string | number, string>();
 
-  onButtonClick(newValue: number | string) {
-    this.radioFormControl.setValue(newValue);
+  onButtonClick(newValue: string | number) {
+    this.control.setValue(newValue);
   }
 }

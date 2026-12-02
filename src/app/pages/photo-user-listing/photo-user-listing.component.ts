@@ -9,12 +9,8 @@ import {defaultListInfo, RefreshApiListInfo} from "../../api/refresh-api-list-in
 import {InfiniteScrollerComponent} from "../../components/ui/infinite-scroller.component";
 import { User } from '../../api/types/users/user';
 import { UserLinkComponent } from "../../components/ui/text/links/user-link.component";
-import { RadioButtonComponent } from "../../components/ui/form/radio-button.component";
-import { DropdownMenuComponent } from "../../components/ui/form/dropdown-menu.component";
-import { ButtonComponent } from "../../components/ui/form/button.component";
 import { ContainerHeaderComponent } from "../../components/ui/container-header.component";
 import { FormControl, FormGroup } from '@angular/forms';
-import { ListWithData } from '../../api/list-with-data';
 import { BannerService } from '../../banners/banner.service';
 import { faChevronDown, faChevronUp } from '@fortawesome/free-solid-svg-icons';
 import { Photo } from '../../api/types/photos/photo';
@@ -22,6 +18,9 @@ import { PhotoComponent } from "../../components/items/photo.component";
 import { isPlatformBrowser } from '@angular/common';
 import { RefreshApiError } from '../../api/refresh-api-error';
 import { CachedListWithData } from '../../api/cached-list-with-data';
+import { DropdownRadioButtonComponent } from '../../components/ui/form/dropdown-radio-button-group.component';
+import { PhotoCategoryRoute } from '../../api/types/photos/photo-category-route';
+import { PhotoCategoryPipe } from '../../pipes/photo-category.pipe';
 
 @Component({
     selector: 'app-photo-user-listing',
@@ -31,12 +30,13 @@ import { CachedListWithData } from '../../api/cached-list-with-data';
     ContainerComponent,
     InfiniteScrollerComponent,
     UserLinkComponent,
-    RadioButtonComponent,
-    DropdownMenuComponent,
-    ButtonComponent,
     ContainerHeaderComponent,
-    PhotoComponent
+    PhotoComponent,
+    DropdownRadioButtonComponent
 ],
+    providers: [
+      PhotoCategoryPipe,
+    ],
     changeDetection: ChangeDetectionStrategy.Eager,
     templateUrl: './photo-user-listing.component.html'
 })
@@ -59,7 +59,7 @@ export class PhotoUserListingComponent implements Scrollable {
   protected readonly isBrowser: boolean;
 
   constructor(private client: ClientService, protected banner: BannerService, private route: ActivatedRoute, @Inject(PLATFORM_ID) platformId: Object,
-    protected cd: ChangeDetectorRef
+    protected cd: ChangeDetectorRef, protected photoCategoryPipe: PhotoCategoryPipe
   ) {
     route.params.subscribe(params => {
       const username: string | undefined = params['username'];
@@ -184,4 +184,5 @@ export class PhotoUserListingComponent implements Scrollable {
 
   protected readonly faChevronDown = faChevronDown;
   protected readonly faChevronUp = faChevronUp;
+  protected readonly photoCategoryRoute = PhotoCategoryRoute;
 }

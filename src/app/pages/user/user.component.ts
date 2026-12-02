@@ -17,9 +17,6 @@ import { AuthenticationService } from '../../api/authentication.service';
 import { TwoPaneLayoutComponent } from "../../components/ui/layouts/two-pane-layout.component";
 import { ContainerComponent } from "../../components/ui/container.component";
 import { PaneTitleComponent } from "../../components/ui/text/pane-title.component";
-import { DropdownMenuComponent } from "../../components/ui/form/dropdown-menu.component";
-import { ButtonComponent } from "../../components/ui/form/button.component";
-import { RadioButtonComponent } from "../../components/ui/form/radio-button.component";
 import { Level } from '../../api/types/levels/level';
 import { Photo } from '../../api/types/photos/photo';
 import { FormControl, FormGroup } from '@angular/forms';
@@ -33,6 +30,11 @@ import { DarkContainerComponent } from "../../components/ui/dark-container.compo
 import { ListWithData } from '../../api/list-with-data';
 import { defaultListInfo } from '../../api/refresh-api-list-info';
 import { UserRoleComponent } from "../../components/ui/info/user-role.component";
+import { LevelCategoryRoute } from '../../api/types/levels/level-category-route';
+import { PhotoCategoryRoute } from '../../api/types/photos/photo-category-route';
+import { LevelCategoryPipe } from '../../pipes/level-category.pipe';
+import { PhotoCategoryPipe } from '../../pipes/photo-category.pipe';
+import { DropdownRadioButtonComponent } from '../../components/ui/form/dropdown-radio-button-group.component';
 
 @Component({
     selector: 'app-user',
@@ -49,15 +51,17 @@ import { UserRoleComponent } from "../../components/ui/info/user-role.component"
     ContainerComponent,
     PaneTitleComponent,
     RouterLink,
-    DropdownMenuComponent,
-    ButtonComponent,
-    RadioButtonComponent,
     DividerComponent,
     LevelPreviewComponent,
     PhotoComponent,
     DarkContainerComponent,
     UserRoleComponent,
+    DropdownRadioButtonComponent,
 ],
+    providers: [
+      LevelCategoryPipe,
+      PhotoCategoryPipe,
+    ],
     templateUrl: './user.component.html',
     changeDetection: ChangeDetectionStrategy.Eager,
     styles: ``
@@ -95,7 +99,7 @@ export class UserComponent {
   });
 
   constructor(private auth: AuthenticationService, protected client: ClientService, protected route: ActivatedRoute, protected layout: LayoutService,
-    protected banner: BannerService, protected cd: ChangeDetectorRef
+    protected banner: BannerService, protected cd: ChangeDetectorRef, protected levelCategoryPipe: LevelCategoryPipe, protected photoCategoryPipe: PhotoCategoryPipe
   ) {
     this.layout.isMobile.subscribe(v => this.isMobile = v);
   }
@@ -251,4 +255,6 @@ export class UserComponent {
 
   protected readonly faChevronDown = faChevronDown;
   protected readonly faChevronUp = faChevronUp;
+  protected readonly levelCategoryRoute = LevelCategoryRoute;
+  protected readonly photoCategoryRoute = PhotoCategoryRoute;
 }
