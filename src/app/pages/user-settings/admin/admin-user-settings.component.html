@@ -71,13 +71,13 @@
             @else {
                 <div class="flex flex-row flex-wrap gap-x-4">
                     <p class="text-2xl content-center">Role:</p>
-                    <app-dropdown-radio-button-group ctrlName="userRole" [buttonValues]="[
+                    <app-dropdown-radio-button-group ctrlName="role" [buttonValues]="[
                             userRoles.Admin,
                             userRoles.Moderator,
                             userRoles.Curator,
                             userRoles.Trusted,
                             userRoles.User,
-                        ]" [textPipe]="role" [control]="metadataForm.controls.role">
+                        ]" [textPipe]="role" [form]="metadataForm">
                     </app-dropdown-radio-button-group>
                 </div>
             }

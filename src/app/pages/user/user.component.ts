@@ -20,7 +20,6 @@ import { PaneTitleComponent } from "../../components/ui/text/pane-title.componen
 import { Level } from '../../api/types/levels/level';
 import { Photo } from '../../api/types/photos/photo';
 import { FormControl, FormGroup } from '@angular/forms';
-import { faChevronDown, faChevronUp } from '@fortawesome/free-solid-svg-icons';
 import { DividerComponent } from "../../components/ui/divider.component";
 import { BannerService } from '../../banners/banner.service';
 import { RefreshApiError } from '../../api/refresh-api-error';
@@ -253,8 +252,6 @@ export class UserComponent {
     }
   }
 
-  protected readonly faChevronDown = faChevronDown;
-  protected readonly faChevronUp = faChevronUp;
   protected readonly levelCategoryRoute = LevelCategoryRoute;
   protected readonly photoCategoryRoute = PhotoCategoryRoute;
 }

@@ -1,5 +1,5 @@
 import {Component, Input, PipeTransform} from '@angular/core';
-import {FormControl, ReactiveFormsModule} from "@angular/forms";
+import {FormGroup, ReactiveFormsModule} from "@angular/forms";
 import { RadioButtonComponent } from './radio-button.component';
 
 @Component({
@@ -15,7 +15,7 @@ import { RadioButtonComponent } from './radio-button.component';
             <!-- Use the given pipe to get the label to show to the user; if no pipe was passed, just fall back to the value, 
                 but prefix it with 'Option' for better formatting -->
             @for (buttonValue of buttonValues; track buttonValue) {
-                <app-radio-button [id]="ctrlName + '_' + buttonValue" [ctrlName]="ctrlName" [value]="buttonValue" [label]="textPipe != null 
+                <app-radio-button [form]="form" [id]="ctrlName + '_' + buttonValue" [ctrlName]="ctrlName" [value]="buttonValue" [label]="textPipe != null 
                     ? textPipe.transform(buttonValue)
                     : ('Option ' + buttonValue)" (click)="onButtonClick(buttonValue)">
                 </app-radio-button>
@@ -33,10 +33,10 @@ export class RadioButtonGroupComponent {
   @Input({required: true}) buttonValues: string[] | number[] = [];
   @Input() textPipe: PipeTransform | undefined;
 
-  @Input({required: true}) control: FormControl = null!;
+  @Input({required: true}) form: FormGroup = null!;
   buttonMappings: Map<string | number, string> = new Map<string | number, string>();
 
   onButtonClick(newValue: string | number) {
-    this.control.setValue(newValue);
+    this.form.controls[this.ctrlName].setValue(newValue);
   }
 }

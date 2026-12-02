@@ -1,6 +1,5 @@
 import {Component, Input, PipeTransform} from '@angular/core';
-import {FormControl, ReactiveFormsModule} from "@angular/forms";
-import { faChevronDown, faChevronUp } from '@fortawesome/free-solid-svg-icons';
+import {FormGroup, ReactiveFormsModule} from "@angular/forms";
 import { DropdownButtonComponent } from './dropdown-button.component';
 import { RadioButtonGroupComponent } from './radio-button-group.component';
 
@@ -12,11 +11,11 @@ import { RadioButtonGroupComponent } from './radio-button-group.component';
     RadioButtonGroupComponent,
 ],
     template: `
-        <app-dropdown-button [buttonText]="textPipe?.transform(control.getRawValue()) ?? control.getRawValue()"
+        <app-dropdown-button [buttonText]="textPipe?.transform(value) ?? value"
             [buttonColor]="buttonColor" [enabled]="enabled" [menuWidth]="menuWidth">
 
             <app-radio-button-group [ctrlName]="ctrlName" [buttonValues]="buttonValues" [textPipe]="textPipe"
-                [control]="control" />
+                [form]="form" />
         </app-dropdown-button>
     `
 })
@@ -33,8 +32,6 @@ export class DropdownRadioButtonComponent {
     @Input({required: true}) buttonValues: string[] | number[] = [];
     @Input() textPipe: PipeTransform | undefined;
 
-    @Input({required: true}) control: FormControl = null!;
-
-    protected readonly faChevronDown = faChevronDown;
-    protected readonly faChevronUp = faChevronUp;
+    @Input({required: true}) form: FormGroup = null!;
+    value: string | number = this.form.controls[this.ctrlName].getRawValue();
 }

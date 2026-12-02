@@ -68,9 +68,9 @@
                   Leaderboard
               </a>
             </app-pane-title>
-            <app-dropdown-radio-button-group ctrlName="scoreTypes" [buttonValues]="[
+            <app-dropdown-radio-button-group ctrlName="scoreType" [buttonValues]="[
                     0, 1, 2, 3, 4
-                ]" [textPipe]="scoreTypePipe" [control]="scoreFilterForm.controls.scoreType">
+                ]" [textPipe]="scoreTypePipe" [form]="scoreFilterForm">
             </app-dropdown-radio-button-group>
           </div>
           <app-divider></app-divider>

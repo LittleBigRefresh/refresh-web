@@ -31,7 +31,6 @@ import { TooltipComponent } from "../../components/ui/text/tooltip.component";
 import { FormControl, FormGroup } from '@angular/forms';
 import { ScoreTypePipe } from '../../pipes/score-type.pipe';
 import { LevelType } from '../../api/types/levels/level-type';
-import { faChevronDown, faChevronUp } from '@fortawesome/free-solid-svg-icons';
 import { ScorePreviewComponent } from "../../components/items/score-preview.component";
 import { Score } from '../../api/types/levels/score';
 import { BannerService } from '../../banners/banner.service';
@@ -197,7 +196,4 @@ export class LevelComponent {
     this.currentScores = newCurrentList;
     this.cd.detectChanges();
   }
-
-  protected readonly faChevronDown = faChevronDown;
-  protected readonly faChevronUp = faChevronUp;
 }

@@ -1,5 +1,5 @@
 import {Component, Input, ChangeDetectionStrategy} from '@angular/core';
-import {ReactiveFormsModule} from "@angular/forms";
+import {FormGroup, ReactiveFormsModule} from "@angular/forms";
 
 @Component({
     selector: 'app-radio-button',
@@ -8,7 +8,7 @@ import {ReactiveFormsModule} from "@angular/forms";
     ],
     changeDetection: ChangeDetectionStrategy.Eager,
     template: `
-        <div class="cursor-pointer min-w-full flex flex-row content-center justify-start rounded-md px-2 py-1 hover-within:outline-2 hover-within:outline hover-within:outline-secondary-bright max-w-fit transition-[outline]">
+        <div [formGroup]="form" class="cursor-pointer min-w-full flex flex-row content-center justify-start rounded-md px-2 py-1 hover-within:outline-2 hover-within:outline hover-within:outline-secondary-bright max-w-fit transition-[outline]">
             <input type="radio" [id]=id [formControlName]="ctrlName" [name]="ctrlName" [value]=value class="cursor-pointer outline-hidden bg-teritary placeholder:text-gentle placeholder:italic" [required]="required">
             
             @if (label.length > 0) {
@@ -23,6 +23,7 @@ export class RadioButtonComponent {
   @Input({required: true}) ctrlName: string = "";
   @Input({required: true}) value: string | number = -1;
   @Input({required: true}) id: string = "";
+  @Input({required: true}) form: FormGroup = null!;
 
   @Input() required: boolean = true;
 }

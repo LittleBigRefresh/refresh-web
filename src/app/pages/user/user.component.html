@@ -34,7 +34,7 @@
                <app-dropdown-radio-button-group ctrlName="levelCategories" [buttonValues]="[
                         levelCategoryRoute.ByUser,
                         levelCategoryRoute.HeartedByUser,
-                    ]" [textPipe]="levelCategoryPipe" [control]="levelForm.controls.selection">
+                    ]" [textPipe]="levelCategoryPipe" [form]="levelForm">
                 </app-dropdown-radio-button-group>
             </div>
             <app-divider></app-divider>
@@ -65,7 +65,7 @@
                 <app-dropdown-radio-button-group ctrlName="photoCategories" [buttonValues]="[
                         photoCategoryRoute.ByUser,
                         photoCategoryRoute.WithUser,
-                    ]" [textPipe]="photoCategoryPipe" [control]="photoForm.controls.selection">
+                    ]" [textPipe]="photoCategoryPipe" [form]="photoForm">
                 </app-dropdown-radio-button-group>
             </div>
             <app-divider></app-divider>

@@ -5,14 +5,13 @@ import {PageTitleComponent} from "../../components/ui/text/page-title.component"
 import {ResponsiveGridComponent} from "../../components/ui/responsive-grid.component";
 import {ContainerComponent} from "../../components/ui/container.component";
 import {Scrollable} from "../../helpers/scrollable";
-import {defaultListInfo, RefreshApiListInfo} from "../../api/refresh-api-list-info";
+import {defaultListInfo} from "../../api/refresh-api-list-info";
 import {InfiniteScrollerComponent} from "../../components/ui/infinite-scroller.component";
 import { User } from '../../api/types/users/user';
 import { UserLinkComponent } from "../../components/ui/text/links/user-link.component";
 import { ContainerHeaderComponent } from "../../components/ui/container-header.component";
 import { FormControl, FormGroup } from '@angular/forms';
 import { BannerService } from '../../banners/banner.service';
-import { faChevronDown, faChevronUp } from '@fortawesome/free-solid-svg-icons';
 import { Photo } from '../../api/types/photos/photo';
 import { PhotoComponent } from "../../components/items/photo.component";
 import { isPlatformBrowser } from '@angular/common';
@@ -182,7 +181,5 @@ export class PhotoUserListingComponent implements Scrollable {
     this.currentPhotos.totalLoads++;
   }
 
-  protected readonly faChevronDown = faChevronDown;
-  protected readonly faChevronUp = faChevronUp;
   protected readonly photoCategoryRoute = PhotoCategoryRoute;
 }
