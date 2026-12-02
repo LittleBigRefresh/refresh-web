@@ -36,6 +36,7 @@ import { Score } from '../../api/types/levels/score';
 import { BannerService } from '../../banners/banner.service';
 import { RefreshApiError } from '../../api/refresh-api-error';
 import { DropdownRadioButtonComponent } from '../../components/ui/form/dropdown-radio-button-group.component';
+import { LevelLeaderboardComponent } from '../level-leaderboard/level-leaderboard.component';
 
 
 @Component({
@@ -62,6 +63,7 @@ import { DropdownRadioButtonComponent } from '../../components/ui/form/dropdown-
     TooltipComponent,
     ScorePreviewComponent,
     DropdownRadioButtonComponent,
+    LevelLeaderboardComponent,
 ],
     providers: [
         SlugPipe,
