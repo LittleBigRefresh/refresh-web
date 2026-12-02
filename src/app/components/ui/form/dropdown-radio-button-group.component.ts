@@ -33,5 +33,9 @@ export class DropdownRadioButtonComponent {
     @Input() textPipe: PipeTransform | undefined;
 
     @Input({required: true}) form: FormGroup = null!;
-    value: string | number = this.form.controls[this.ctrlName].getRawValue();
+    value: string | number = 0;
+
+    ngOnInit() {
+        this.value = this.form.get(this.ctrlName)?.getRawValue() ?? this.buttonValues[0]
+    }
 }
