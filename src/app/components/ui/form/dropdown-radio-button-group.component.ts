@@ -1,5 +1,5 @@
 import {Component, Input, PipeTransform} from '@angular/core';
-import {ReactiveFormsModule} from "@angular/forms";
+import {FormControl, ReactiveFormsModule} from "@angular/forms";
 import { DropdownMenuComponent } from './dropdown-menu.component';
 import { ButtonComponent } from './button.component';
 import { faChevronDown, faChevronUp } from '@fortawesome/free-solid-svg-icons';
@@ -16,11 +16,11 @@ import { FieldTree, FormField } from '@angular/forms/signals';
     FormField
 ],
     template: `
-        <app-dropdown-button [buttonText]="textPipe?.transform(radioFormField().value()) ?? radioFormField().value()"
+        <app-dropdown-button [buttonText]="textPipe?.transform(radioFormControl.getRawValue()) ?? radioFormControl.getRawValue()"
             [buttonColor]="buttonColor" [enabled]="enabled" [menuWidth]="menuWidth">
 
             <app-radio-button-group [groupName]="groupName" [buttonValues]="buttonValues" [textPipe]="textPipe"
-                [formField]="radioFormField" />
+                [radioFormControl]="radioFormControl" />
         </app-dropdown-button>
     `
 })
@@ -37,7 +37,7 @@ export class DropdownRadioButtonComponent {
     @Input({required: true}) buttonValues: string[] | number[] = [];
     @Input() textPipe: PipeTransform | undefined;
 
-    @Input({required: true}) radioFormField: FieldTree<string | number, string, "writable"> = null!;
+    @Input({required: true}) radioFormControl: FormControl = null!;
 
     protected readonly faChevronDown = faChevronDown;
     protected readonly faChevronUp = faChevronUp;

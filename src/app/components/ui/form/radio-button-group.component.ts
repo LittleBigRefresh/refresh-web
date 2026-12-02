@@ -1,5 +1,5 @@
 import {Component, Input, model, PipeTransform} from '@angular/core';
-import {ReactiveFormsModule} from "@angular/forms";
+import {FormControl, ReactiveFormsModule} from "@angular/forms";
 import { RadioButtonComponent } from './radio-button.component';
 
 @Component({
@@ -15,7 +15,7 @@ import { RadioButtonComponent } from './radio-button.component';
             <!-- Use the given pipe to get the label to show to the user; if no pipe was passed, just fall back to the value, 
                 but prefix it with 'Option' for better formatting -->
             @for (buttonValue of buttonValues; track buttonValue) {
-                <app-radio-button [id]="groupName + '_' + buttonValue" [name]="groupName" [value]="buttonValue" [label]="textPipe != null 
+                <app-radio-button [id]="ctrlName + '_' + buttonValue" [ctrlName]="ctrlName" [value]="buttonValue" [label]="textPipe != null 
                     ? textPipe.transform(buttonValue)
                     : ('Option ' + buttonValue)" (click)="onButtonClick(buttonValue)">
                 </app-radio-button>
@@ -27,17 +27,16 @@ import { RadioButtonComponent } from './radio-button.component';
 export class RadioButtonGroupComponent {
   // gets prepended to the enum value per button, to create a unique HTML element id per button,
   // and also used as the name value for each radio button, to create a group
-  @Input({required: true}) groupName: string = "";
+  @Input({required: true}) ctrlName: string = "";
 
   // maps enum value -> text to show on the button
   @Input({required: true}) buttonValues: string[] | number[] = [];
   @Input() textPipe: PipeTransform | undefined;
 
-  value = this.buttonValues[0];
+  @Input({required: true}) radioFormControl: FormControl = null!;
   buttonMappings: Map<string | number, string> = new Map<string | number, string>();
 
   onButtonClick(newValue: number | string) {
-    this.value = newValue;
+    this.radioFormControl.setValue(newValue);
   }
-
 }
