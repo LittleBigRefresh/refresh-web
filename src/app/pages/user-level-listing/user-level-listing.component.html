@@ -50,10 +50,9 @@
                         }
                     </app-responsive-grid>
 
-                    <app-infinite-scroller [isLoading]="this.isLoading" [listInfo]="this.currentList.listInfo" (loadData)="loadNextPage()" />
+                    <app-infinite-scroller [totalLoads]="this.totalLoads" [isLoading]="this.isLoading" [listInfo]="this.currentList.listInfo" (loadData)="loadNextPage()" />
                 }
             }
-            
         </ng-container>
     </app-entity-list>
 }

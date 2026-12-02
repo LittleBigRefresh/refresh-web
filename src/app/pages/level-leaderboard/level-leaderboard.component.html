@@ -36,8 +36,8 @@
                 @for (score of currentList.data; track score.scoreId) {
                     <div class="py-1.5">
                         <app-score-preview [score]="score" (deleted)="removeScore(score.scoreId)" />
-                        <app-divider />
                     </div>
+                    <app-divider />
                 }
             }
             @else {
@@ -49,7 +49,7 @@
                     }
                 </app-responsive-grid>
 
-                <app-infinite-scroller [isLoading]="this.isLoading" [listInfo]="this.currentList.listInfo" (loadData)="loadNextPage()" />
+                <app-infinite-scroller [totalLoads]="this.totalLoads" [isLoading]="this.isLoading" [listInfo]="this.currentList.listInfo" (loadData)="loadNextPage()" />
             }
         </ng-container>
     </app-entity-list>

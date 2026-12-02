@@ -58,6 +58,7 @@ export class LevelLeaderboardComponent {
         listInfo: defaultListInfo,
     };
     isLoading: boolean = false;
+    totalLoads: number = 0;
     protected readonly isBrowser: boolean;
 
     constructor(protected client: ClientService,
@@ -89,7 +90,7 @@ export class LevelLeaderboardComponent {
                     }
 
                     this.filterForm.controls.scoreType.setValue(scoreType);
-                    
+                    this.totalLoads++;
                     this.loadNextPage();
                 }
             });

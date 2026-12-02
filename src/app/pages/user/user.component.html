@@ -24,64 +24,10 @@
 
     <app-two-pane-layout>
         <app-container class="w-full">
-            <div class="flex flex-row flex-grow flex-wrap justify-between gap-x-2 gap-y-1">
-                <app-pane-title>
-                    <a [routerLink]="'/levels/' + levelSelectionString + '/user/' + user.username">
-                        Levels
-                    </a>
-                    <span class="text-sm italic text-gentle text-base">({{this.currentLevels.listInfo.totalItems}} in total)</span>
-                </app-pane-title>
-               <app-dropdown-radio-button-group ctrlName="levelCategories" [buttonValues]="[
-                        levelCategoryRoute.ByUser,
-                        levelCategoryRoute.HeartedByUser,
-                    ]" [textPipe]="levelCategoryPipe" [form]="levelForm">
-                </app-dropdown-radio-button-group>
-            </div>
-            <app-divider></app-divider>
-            @if (currentLevels.data.length > 0) {
-                @for (level of currentLevels.data; track level.levelId; let i = $index) {
-                    <div class="py-1.5">
-                        <app-dark-container>
-                            <app-level-preview [level]="level"></app-level-preview>
-                        </app-dark-container>
-                    </div>
-                }
-            }
-            @else if (currentLevels.listInfo.totalItems < 0) {
-                <p>Loading levels...</p>
-            }
-            @else {
-                <p>No levels yet...</p>
-            }
+            <app-user-level-listing [isPreview]="true" />
         </app-container>
         <app-container class="w-full">
-            <div class="flex flex-row flex-grow flex-wrap justify-between gap-x-2 gap-y-1">
-                <app-pane-title>
-                    <a [routerLink]="'/photos/' + photoSelectionString + '/user/' + user.username">
-                        Photos
-                    </a>
-                    <span class="text-sm italic text-gentle text-base">({{this.currentPhotos.listInfo.totalItems}} in total)</span>
-                </app-pane-title>
-                <app-dropdown-radio-button-group ctrlName="photoCategories" [buttonValues]="[
-                        photoCategoryRoute.ByUser,
-                        photoCategoryRoute.WithUser,
-                    ]" [textPipe]="photoCategoryPipe" [form]="photoForm">
-                </app-dropdown-radio-button-group>
-            </div>
-            <app-divider></app-divider>
-            @if (currentPhotos.data.length > 0) {
-                @for (photo of currentPhotos.data; track photo.photoId; let i = $index) {
-                    <div class="py-1.5">
-                        <app-photo [photo]="photo" [link]="true"></app-photo>
-                    </div>
-                }
-            }
-            @else if (currentPhotos.listInfo.totalItems < 0) {
-                <p>Loading photos...</p>
-            }
-            @else {
-                <p>No photos yet...</p>
-            }
+            <app-user-photo-listing [isPreview]="true" />
         </app-container>
     </app-two-pane-layout>
 }

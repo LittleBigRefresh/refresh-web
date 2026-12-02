@@ -54,6 +54,7 @@ export class UserPhotoListingComponent {
     };
 
     isLoading: boolean = false;
+    totalLoads: number = 0;
     protected readonly isBrowser: boolean;
 
     constructor(protected client: ClientService, protected categoryPipe: PhotoCategoryPipe,
@@ -73,31 +74,32 @@ export class UserPhotoListingComponent {
                     },
                     next: user => {
                         this.user = user;
+                        let route: PhotoCategoryRoute = PhotoCategoryRoute.ByUser;
 
                         if (category != null) {
                             switch (category) {
                                 case PhotoCategoryRoute.ByUser:
-                                    this.filterForm.controls.photoCategory.setValue(PhotoCategoryRoute.ByUser);
+                                    route = PhotoCategoryRoute.ByUser;
                                     break;
                                 case PhotoCategoryRoute.WithUser:
-                                    this.filterForm.controls.photoCategory.setValue(PhotoCategoryRoute.WithUser);
+                                    route = PhotoCategoryRoute.WithUser;
                                     break;
                                 default:
                                     // default to byUser
-                                    this.filterForm.controls.photoCategory.setValue(PhotoCategoryRoute.ByUser);
+                                    route = PhotoCategoryRoute.ByUser;
                                     break;
                             }
                         }
+
+                        this.filterForm.controls.photoCategory.setValue(route);
+                        this.totalLoads++;
+                        this.loadNextPage();
                     }
                 });
             }
         });
 
         this.isBrowser = isPlatformBrowser(platformId);
-    }
-
-    ngOnInit() {
-        this.loadNextPage();
     }
 
     loadNextPage() {

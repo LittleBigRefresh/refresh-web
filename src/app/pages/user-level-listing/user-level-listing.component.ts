@@ -54,6 +54,7 @@ export class UserLevelListingComponent {
     };
 
     isLoading: boolean = true;
+    totalLoads: number = 0;
     protected readonly isBrowser: boolean;
 
     constructor(protected client: ClientService, protected categoryPipe: LevelCategoryPipe,
@@ -73,31 +74,32 @@ export class UserLevelListingComponent {
                     },
                     next: user => {
                         this.user = user;
+                        let route: LevelCategoryRoute = LevelCategoryRoute.ByUser;
 
                         if (category != null) {
                             switch (category) {
                                 case LevelCategoryRoute.ByUser:
-                                    this.filterForm.controls.levelCategory.setValue(LevelCategoryRoute.ByUser);
+                                    route = LevelCategoryRoute.ByUser;
                                     break;
                                 case LevelCategoryRoute.HeartedByUser:
-                                    this.filterForm.controls.levelCategory.setValue(LevelCategoryRoute.HeartedByUser);
+                                    route = LevelCategoryRoute.HeartedByUser;
                                     break;
                                 default:
                                     // default to byUser
-                                    this.filterForm.controls.levelCategory.setValue(LevelCategoryRoute.ByUser);
+                                    route = LevelCategoryRoute.ByUser;
                                     break;
                             }
                         }
+
+                        this.filterForm.controls.levelCategory.setValue(route);
+                        this.totalLoads++;
+                        this.loadNextPage();
                     }
                 });
             }
         });
 
         this.isBrowser = isPlatformBrowser(platformId);
-    }
-
-    ngOnInit() {
-        this.loadNextPage();
     }
 
     loadNextPage() {
