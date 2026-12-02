@@ -82,6 +82,7 @@ export class LevelLeaderboardComponent {
                 },
                 next: level => {
                     this.level = level;
+                    this.cd.detectChanges();
 
                     // set to 1 if invalid
                     if (scoreType && (scoreType < 0 || scoreType > 4)) {

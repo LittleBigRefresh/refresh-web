@@ -34,7 +34,8 @@
         <p>An error occurred, but we won't tell why, because it'S not implemented yet!</p>
     </ng-container>
 
-    <ng-container listingContent>
+    <!-- Disable hydration here until i figure out why it keeps failing with NG0501 -->
+    <ng-container listingContent ngSkipHydration>
         @if (isPreview) {
             @for (photo of currentList.data; track photo.photoId) {
                 <div class="py-1.5">

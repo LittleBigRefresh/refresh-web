@@ -32,7 +32,8 @@
             <p>An error occurred, but we won't tell why, because it'S not implemented yet!</p>
         </ng-container>
 
-        <ng-container listingContent>
+        <!-- Disable hydration here until i figure out why it keeps failing with NG0501 -->
+        <ng-container listingContent ngSkipHydration>
             @if (currentList.data.length > 0) {
                 @if (isPreview) {
                     @for (level of currentList.data; track level.levelId) {
@@ -52,7 +53,7 @@
                         }
                     </app-responsive-grid>
 
-                    <app-infinite-scroller [totalLoads]="this.totalLoads" [isLoading]="this.isLoading" [listInfo]="this.currentList.listInfo" (loadData)="loadNextPage()" />
+                    <app-infinite-scroller [totalLoads]="this.totalLoads" [isLoading]="this.isLoading" [listInfo]="this.currentList.listInfo" (loadData)="loadNextPage()" /> 
                 }
             }
         </ng-container>

@@ -78,6 +78,7 @@ export class UserPhotoListingComponent {
                     },
                     next: user => {
                         this.user = user;
+                        this.cd.detectChanges();
                         let route: PhotoCategoryRoute = PhotoCategoryRoute.ByUser;
 
                         if (category != null) {

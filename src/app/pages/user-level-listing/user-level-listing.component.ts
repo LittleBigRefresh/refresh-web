@@ -80,6 +80,7 @@ export class UserLevelListingComponent {
                     },
                     next: user => {
                         this.user = user;
+                        this.cd.detectChanges();
                         let route: LevelCategoryRoute = LevelCategoryRoute.ByUser;
 
                         if (category != null) {
