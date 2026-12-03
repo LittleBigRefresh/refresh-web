@@ -90,6 +90,21 @@ export class UserProfileSettingsComponent {
                 this.updateInputs(user);
                 this.ownUser = user;
                 this.cd.detectChanges();
+
+                // TODO listen to other inputs in a similar way, instead of using (change) on the XML nodes
+                this.settingsForm.controls.levelVisibility.valueChanges.subscribe(value => {
+                    if (value !== null) {
+                        this.hasLevelVisibilityChanged = value !== this.ownUser!.levelVisibility;
+                        this.doesPageHavePendingChanges();
+                    }
+                });
+
+                this.settingsForm.controls.profileVisibility.valueChanges.subscribe(value => {
+                    if (value !== null) {
+                        this.hasProfileVisibilityChanged = value !== this.ownUser!.profileVisibility;
+                        this.doesPageHavePendingChanges();
+                    }
+                });
             }
         });
     }
@@ -183,6 +198,7 @@ export class UserProfileSettingsComponent {
             profileVisibility: this.settingsForm.controls.profileVisibility.getRawValue()!,
         };
 
+        // TODO make UpdateProfile return a Subject so we can properly untrack all our changes on success response
         this.auth.UpdateProfile(request);
     }
 

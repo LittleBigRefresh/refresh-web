@@ -121,6 +121,14 @@ export class AdminUserSettingsComponent {
                                         else {
                                             this.updateInputs(user);
                                             this.getPlanets(user.userId);
+                                            
+                                            // TODO move to separate method, and listen to other inputs' updates in a similar way
+                                            this.metadataForm.controls.role.valueChanges.subscribe(value => {
+                                                if (value !== null) {
+                                                    this.hasRoleChanged = value !== this.targetUser!.role;
+                                                    this.doesMetadataHavePendingChanges();
+                                                }
+                                            });
                                         }
 
                                         this.cd.detectChanges();
@@ -162,12 +170,6 @@ export class AdminUserSettingsComponent {
 
     protected checkDescriptionChanges() {
         this.hasDescriptionChanged = this.metadataForm.controls.description.getRawValue() !== this.targetUser?.description;
-        this.doesMetadataHavePendingChanges();
-    }
-
-    protected setRole(input: UserRoles) {
-        this.metadataForm.controls.role.setValue(input);
-        this.hasRoleChanged = input !== this.targetUser!.role;
         this.doesMetadataHavePendingChanges();
     }
 
