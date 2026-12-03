@@ -55,6 +55,7 @@ export class UserLevelListingComponent {
         listInfo: defaultListInfo,
     };
 
+    errorMessage: string | undefined;
     isLoading: boolean = true;
     totalLoads: number = 0;
     protected readonly isBrowser: boolean;
@@ -74,9 +75,9 @@ export class UserLevelListingComponent {
             if (username != null) {
                 this.client.getUserByUsername(username).subscribe({
                     error: error => {
-                        // TODO show on component instead of in a banner
                         const apiError: RefreshApiError | undefined = error.error?.error;
-                        this.banner.warn("Failed to get user", apiError == null ? error.message : apiError.message);
+                        this.errorMessage = apiError == null ? error.message : apiError.message;
+                        this.cd.detectChanges();
                     },
                     next: user => {
                         this.user = user;
@@ -121,7 +122,7 @@ export class UserLevelListingComponent {
             error: error => {
                 // TODO show on component instead of in a banner
                 const apiError: RefreshApiError | undefined = error.error?.error;
-                this.banner.warn("Failed to get photos with user", apiError == null ? error.message : apiError.message);
+                this.errorMessage = apiError == null ? error.message : apiError.message;
                 
                 this.isLoading = false;
                 this.cd.detectChanges();

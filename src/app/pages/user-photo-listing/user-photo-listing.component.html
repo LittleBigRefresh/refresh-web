@@ -1,5 +1,6 @@
 <app-entity-list title="Photos" [fullPageRouterLink]="'/photos/' + filterForm.controls.photoCategory.getRawValue() + '/user/' + user.username"
-    [isPreview]="isPreview" [entityList]="currentList">
+    [isPreview]="isPreview" [entityList]="currentList"
+    [errorOccurred]="errorMessage !== undefined">
 
     <!-- For some reason angular doesn't like more than 1 container IDs so we need to duplicate this smh -->
     <ng-container toTheRightOfTitlePreview
@@ -30,10 +31,6 @@
         <p>No photos found! Try changing your filters...</p>
     </ng-container>
 
-    <ng-container errorContent>
-        <p>An error occurred, but we won't tell why, because it'S not implemented yet!</p>
-    </ng-container>
-
     <!-- Disable hydration here until i figure out why it keeps failing with NG0501 -->
     <ng-container listingContent>
         @if (isPreview) {
@@ -54,5 +51,10 @@
 
             <app-infinite-scroller [totalLoads]="this.totalLoads" [isLoading]="this.isLoading" [listInfo]="this.currentList.listInfo" (loadData)="loadNextPage()" />
         }
+    </ng-container>
+
+    <ng-container errorContent>
+        <p class="text-xl"><b>Failed to download photos!</b></p>
+        <p>{{errorMessage}}</p>
     </ng-container>
 </app-entity-list>

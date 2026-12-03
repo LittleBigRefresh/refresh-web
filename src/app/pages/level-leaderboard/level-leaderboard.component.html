@@ -1,7 +1,8 @@
 @if (level) {
     <app-entity-list [title]="isPreview ? 'Leaderboard' : 'Leaderboard for ' + (level.isAdventure ? 'adventure' : 'level')"
         [fullPageRouterLink]="'/level/' + level.levelId + '/' + (level.title | slug) + '/leaderboard'"
-        [isPreview]="isPreview" [entityList]="currentList">
+        [isPreview]="isPreview" [entityList]="currentList"
+        [errorOccurred]="errorMessage !== undefined">
 
         <ng-container toTheRightOfTitlePreview class="flex flex-row flex-grow flex-wrap justify-between gap-x-2 gap-y-1">
             <app-dropdown-radio-button-group ctrlName="scoreType" [buttonValues]="[
@@ -27,10 +28,6 @@
             <p>No scores found! Try changing your filters...</p>
         </ng-container>
 
-        <ng-container errorContent>
-            <p>An error occurred, but we won't tell why, because it'S not implemented yet!</p>
-        </ng-container>
-
         <ng-container listingContent>
             @if (isPreview) {
                 @for (score of currentList.data; track score.scoreId) {
@@ -51,6 +48,11 @@
 
                 <app-infinite-scroller [totalLoads]="this.totalLoads" [isLoading]="this.isLoading" [listInfo]="this.currentList.listInfo" (loadData)="loadNextPage()" />
             }
+        </ng-container>
+
+        <ng-container errorContent>
+            <p class="text-xl"><b>Failed to download scores!</b></p>
+            <p>{{errorMessage}}</p>
         </ng-container>
     </app-entity-list>
 }

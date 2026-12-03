@@ -53,6 +53,7 @@ export class UserPhotoListingComponent {
         listInfo: defaultListInfo,
     };
 
+    errorMessage: string | undefined;
     isLoading: boolean = false;
     totalLoads: number = 0;
     protected readonly isBrowser: boolean;
@@ -72,9 +73,8 @@ export class UserPhotoListingComponent {
             if (username != null) {
                 this.client.getUserByUsername(username).subscribe({
                     error: error => {
-                        // TODO show on component instead of in a banner
                         const apiError: RefreshApiError | undefined = error.error?.error;
-                        this.banner.warn("Failed to get user", apiError == null ? error.message : apiError.message);
+                        this.errorMessage = apiError == null ? error.message : apiError.message;
                     },
                     next: user => {
                         this.user = user;
@@ -120,9 +120,8 @@ export class UserPhotoListingComponent {
         // TODO re-implement caching, but in ClientService instead to make it easier to manage + more effective
         this.client.getPhotosRelatedToUserUuid(this.user.userId, category, skip, count).subscribe({
             error: error => {
-                // TODO show on component instead of in a banner
                 const apiError: RefreshApiError | undefined = error.error?.error;
-                this.banner.warn("Failed to get photos with user", apiError == null ? error.message : apiError.message);
+                this.errorMessage = apiError == null ? error.message : apiError.message;
                 
                 this.isLoading = false;
                 this.cd.detectChanges();

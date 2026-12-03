@@ -57,6 +57,8 @@ export class LevelLeaderboardComponent {
         data: [],
         listInfo: defaultListInfo,
     };
+
+    errorMessage: string | undefined;
     isLoading: boolean = false;
     totalLoads: number = 0;
     protected readonly isBrowser: boolean;
@@ -78,7 +80,7 @@ export class LevelLeaderboardComponent {
                 error: error => {
                     // TODO show on component instead of in a banner
                     const apiError: RefreshApiError | undefined = error.error?.error;
-                    this.banner.warn("Failed to get user", apiError == null ? error.message : apiError.message);
+                    this.errorMessage = apiError == null ? error.message : apiError.message;
                 },
                 next: level => {
                     this.level = level;
@@ -116,7 +118,7 @@ export class LevelLeaderboardComponent {
             error: error => {
                 // TODO show on component instead of in a banner
                 const apiError: RefreshApiError | undefined = error.error?.error;
-                this.banner.warn("Failed to get scores for level", apiError == null ? error.message : apiError.message);
+                this.errorMessage = apiError == null ? error.message : apiError.message;
                 
                 this.isLoading = false;
                 this.cd.detectChanges();
