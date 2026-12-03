@@ -71,9 +71,10 @@ export class UserLevelListingComponent {
     ngOnInit() {
         this.route.params.subscribe(params => {
             const username: string | undefined = params['username'];
+            const uuid: string | undefined = params['uuid'];
 
-            if (username != null) {
-                this.client.getUserByUsername(username).subscribe({
+            if (username || uuid) {
+                this.client.getUserByEitherLookup(username, uuid).subscribe({
                     error: error => {
                         const apiError: RefreshApiError | undefined = error.error?.error;
                         this.errorMessage = apiError == null ? error.message : apiError.message;
