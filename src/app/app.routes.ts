@@ -18,11 +18,6 @@ export const routes: Routes = [
         data: {title: "Level Listing"}
     },
     {
-        path: 'levels/:category/user/:username',
-        loadComponent: () => import('./pages/user-level-listing/user-level-listing.component').then(x => x.UserLevelListingComponent),
-        data: {title: "User's Levels"}
-    },
-    {
         path: 'level/:id/:slug',
         loadComponent: () => import('./pages/level/level.component').then(x => x.LevelComponent),
         data: {title: "Unnamed Level"},
@@ -49,11 +44,6 @@ export const routes: Routes = [
         path: 'photos',
         loadComponent: () => import('./pages/photo-listing/photo-listing.component').then(x => x.PhotoListingComponent),
         data: {title: "Photos"},
-    },
-    {
-        path: 'photos/:category/user/:username',
-        loadComponent: () => import('./pages/user-photo-listing/user-photo-listing.component').then(x => x.UserPhotoListingComponent),
-        data: {title: "User's Photos"},
     },
     {
         path: 'photo/:id',
@@ -89,6 +79,26 @@ export const routes: Routes = [
         path: 'u/:uuid',
         loadComponent: () => import('./pages/user/user.component').then(x => x.UserComponent),
         data: {title: "User Page"},
+    },
+    {
+        path: 'user/:username/photos',
+        loadComponent: () => import('./pages/user-photo-listing/user-photo-listing.component').then(x => x.UserPhotoListingComponent),
+        data: {title: "User's Photos"},
+    },
+    {
+        path: 'u/:uuid/photos',
+        loadComponent: () => import('./pages/user-photo-listing/user-photo-listing.component').then(x => x.UserPhotoListingComponent),
+        data: {title: "User's Photos"},
+    },
+    {
+        path: 'user/:username/levels',
+        loadComponent: () => import('./pages/user-level-listing/user-level-listing.component').then(x => x.UserLevelListingComponent),
+        data: {title: "User's Levels"}
+    },
+    {
+        path: 'u/:uuid/levels',
+        loadComponent: () => import('./pages/user-level-listing/user-level-listing.component').then(x => x.UserLevelListingComponent),
+        data: {title: "User's Levels"}
     },
     {
         path: 'settings/profile',

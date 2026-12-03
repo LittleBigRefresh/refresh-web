@@ -1,5 +1,5 @@
 @if (user) {
-    <app-entity-list title="Levels" [fullPageRouterLink]="'/levels/' + filterForm.controls.levelCategory.getRawValue() + '/user/' + user.username"
+    <app-entity-list title="Levels" [fullPageRouterLink]="'/user/' + user.username + '/levels'"
         [isPreview]="isPreview" [entityList]="currentList"
         [errorOccurred]="errorMessage !== undefined">
 

@@ -54,6 +54,7 @@ export class UserLevelListingComponent {
         data: [],
         listInfo: defaultListInfo,
     };
+    currentCategory: LevelCategoryRoute | undefined; // avoid double requests
 
     errorMessage: string | undefined;
     isLoading: boolean = true;
@@ -70,7 +71,6 @@ export class UserLevelListingComponent {
     ngOnInit() {
         this.route.params.subscribe(params => {
             const username: string | undefined = params['username'];
-            const category: string | undefined = params['levelCategory'];
 
             if (username != null) {
                 this.client.getUserByUsername(username).subscribe({
@@ -84,24 +84,23 @@ export class UserLevelListingComponent {
                         this.cd.detectChanges();
                         let route: LevelCategoryRoute = LevelCategoryRoute.ByUser;
 
-                        if (category != null) {
-                            switch (category) {
-                                case LevelCategoryRoute.ByUser:
-                                    route = LevelCategoryRoute.ByUser;
-                                    break;
-                                case LevelCategoryRoute.HeartedByUser:
-                                    route = LevelCategoryRoute.HeartedByUser;
-                                    break;
-                                default:
-                                    // default to byUser
-                                    route = LevelCategoryRoute.ByUser;
-                                    break;
+                        this.filterForm.controls.levelCategory.valueChanges.subscribe(value => {
+                            // TODO find proper fix for duplicate emits
+                            if (value && value !== this.currentCategory) {
+                                this.currentCategory = value;
+
+                                // TODO use ClientService for caching
+                                this.currentList = {
+                                    data: [],
+                                    listInfo: defaultListInfo,
+                                };
+                                this.loadNextPage();
+                                this.totalLoads = 1; // reset count, 1 because of the load we've just done
+                                this.cd.detectChanges();
                             }
-                        }
+                        });
 
                         this.filterForm.controls.levelCategory.setValue(route);
-                        this.totalLoads++;
-                        this.loadNextPage();
                     }
                 });
             }

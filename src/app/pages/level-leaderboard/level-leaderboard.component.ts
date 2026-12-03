@@ -57,6 +57,7 @@ export class LevelLeaderboardComponent {
         data: [],
         listInfo: defaultListInfo,
     };
+    currentScoreType: number | undefined; // avoid double requests
 
     errorMessage: string | undefined;
     isLoading: boolean = false;
@@ -73,7 +74,6 @@ export class LevelLeaderboardComponent {
     ngOnInit() {
         this.route.params.subscribe(params => {
             const levelId: number = +params['id'];
-            let scoreType: number | undefined = params['scoreType'];
 
             // TODO levels aren't cached yet, so this will lead to double reqests on previews. Cache levels in ClientService to avoid that.
             this.client.getLevelById(levelId).subscribe({
@@ -86,19 +86,26 @@ export class LevelLeaderboardComponent {
                     this.level = level;
                     this.cd.detectChanges();
 
-                    // set to 1 if invalid
-                    if (scoreType && (scoreType < 0 || scoreType > 4)) {
-                        scoreType = 1;
-                    }
-                    // not specified in query params? set to default (usually 1 for 1-player-mode, but default to 0
-                    // for cutscene levels, since player-mode doesn't matter there).
-                    else if (!scoreType) {
-                        scoreType = level.levelType == LevelType.Cutscene ? 0 : 1;
-                    }
+                    this.route.queryParams.subscribe(query => {
 
-                    this.filterForm.controls.scoreType.setValue(scoreType);
-                    this.totalLoads++;
-                    this.loadNextPage();
+                        this.filterForm.controls.scoreType.valueChanges.subscribe(value => {
+                            // TODO find proper fix for duplicate emits
+                            if (value !== null && value !== this.currentScoreType) {
+                                this.currentScoreType = value;
+
+                                // TODO use ClientService for caching
+                                this.currentList = {
+                                    data: [],
+                                    listInfo: defaultListInfo,
+                                };
+                                this.loadNextPage();
+                                this.totalLoads = 1; // reset count, 1 because of the load we've just done
+                                this.cd.detectChanges();
+                            }
+                        });
+
+                        this.filterForm.controls.scoreType.setValue(level.levelType === LevelType.Cutscene ? 0 : 1);
+                    });
                 }
             });
         });
@@ -108,6 +115,7 @@ export class LevelLeaderboardComponent {
         if (!this.level) return;
 
         const scoreType: number = this.filterForm.controls.scoreType.getRawValue()!;
+        console.log("loadNextPage score type " + scoreType);
 
         let count: number = this.isPreview ? 10 : defaultPageSize;
         let skip: number = this.isPreview ? 0 : this.currentList.listInfo.nextPageIndex;

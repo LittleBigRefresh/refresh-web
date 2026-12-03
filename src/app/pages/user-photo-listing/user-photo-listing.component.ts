@@ -52,6 +52,7 @@ export class UserPhotoListingComponent {
         data: [],
         listInfo: defaultListInfo,
     };
+    currentCategory: PhotoCategoryRoute | undefined; // avoid double requests
 
     errorMessage: string | undefined;
     isLoading: boolean = false;
@@ -68,7 +69,6 @@ export class UserPhotoListingComponent {
     ngOnInit() {
         this.route.params.subscribe(params => {
             const username: string | undefined = params['username'];
-            const category: string | undefined = params['photoCategory'];
 
             if (username != null) {
                 this.client.getUserByUsername(username).subscribe({
@@ -80,25 +80,24 @@ export class UserPhotoListingComponent {
                         this.user = user;
                         this.cd.detectChanges();
                         let route: PhotoCategoryRoute = PhotoCategoryRoute.ByUser;
+                        
+                        this.filterForm.controls.photoCategory.valueChanges.subscribe(value => {
+                            // TODO find proper fix for duplicate emits
+                            if (value && value !== this.currentCategory) {
+                                this.currentCategory = value;
 
-                        if (category != null) {
-                            switch (category) {
-                                case PhotoCategoryRoute.ByUser:
-                                    route = PhotoCategoryRoute.ByUser;
-                                    break;
-                                case PhotoCategoryRoute.WithUser:
-                                    route = PhotoCategoryRoute.WithUser;
-                                    break;
-                                default:
-                                    // default to byUser
-                                    route = PhotoCategoryRoute.ByUser;
-                                    break;
+                                // TODO use ClientService for caching
+                                this.currentList = {
+                                    data: [],
+                                    listInfo: defaultListInfo,
+                                };
+                                this.loadNextPage();
+                                this.totalLoads = 1; // reset count, 1 because of the load we've just done
+                                this.cd.detectChanges();
                             }
-                        }
+                        });
 
                         this.filterForm.controls.photoCategory.setValue(route);
-                        this.totalLoads++;
-                        this.loadNextPage();
                     }
                 });
             }
