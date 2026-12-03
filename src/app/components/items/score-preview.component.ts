@@ -1,4 +1,4 @@
-import {Component, EventEmitter, Input, Output, ChangeDetectionStrategy} from '@angular/core';
+import {Component, EventEmitter, Input, Output, ChangeDetectionStrategy, ChangeDetectorRef} from '@angular/core';
 import { Score } from '../../api/types/levels/score';
 import {UserLinkComponent} from "../ui/text/links/user-link.component";
 import {DateComponent} from "../ui/info/date.component";
@@ -89,11 +89,12 @@ export class ScorePreviewComponent {
   protected enableDeleteButton: boolean = true;
 
   constructor(private auth: AuthenticationService, private client: ClientService, protected layout: LayoutService, 
-              private banner: BannerService) {
+              private banner: BannerService, protected cd: ChangeDetectorRef) {
     auth.user.subscribe(user => {
       if (user) {
         this.ownUser = user;
         this.showDeleteButton = user.role >= UserRoles.Moderator;
+        cd.detectChanges();
       }
     });
 
@@ -106,6 +107,8 @@ export class ScorePreviewComponent {
       if (player.userId !== this.score.publisher.userId)
         this.playersExcludingPublisher.push(player);
     });
+
+    this.cd.detectChanges();
   }
 
   toggleDeleteDialog(visibility: boolean) {
