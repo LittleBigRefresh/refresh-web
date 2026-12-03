@@ -114,7 +114,6 @@ export class LevelLeaderboardComponent {
         if (!this.level) return;
 
         const scoreType: number = this.filterForm.controls.scoreType.getRawValue()!;
-        console.log("loadNextPage score type " + scoreType);
 
         let count: number = this.isPreview ? 10 : defaultPageSize;
         let skip: number = this.isPreview ? 0 : this.currentList.listInfo.nextPageIndex;
