@@ -33,28 +33,26 @@
         </ng-container>
 
         <!-- Disable hydration here until i figure out why it keeps failing with NG0501 -->
-        <ng-container listingContent ngSkipHydration>
-            @if (currentList.data.length > 0) {
-                @if (isPreview) {
-                    @for (level of currentList.data; track level.levelId) {
-                        <div class="py-1.5">
-                            <app-dark-container>
-                                <app-level-preview [level]="level" />
-                            </app-dark-container>
-                        </div>
+        <ng-container listingContent>
+            @if (isPreview) {
+                @for (level of currentList.data; track level.levelId) {
+                    <div class="py-1.5">
+                        <app-dark-container>
+                            <app-level-preview [level]="level" />
+                        </app-dark-container>
+                    </div>
+                }
+            }
+            @else {
+                <app-responsive-grid>
+                    @for (level of this.currentList.data; track level.levelId) {
+                        <app-container [tight]="true">
+                            <app-level-preview [level]="level" />
+                        </app-container>
                     }
-                }
-                @else {
-                    <app-responsive-grid>
-                        @for (level of this.currentList.data; track level.levelId) {
-                            <app-container [tight]="true">
-                                <app-level-preview [level]="level" />
-                            </app-container>
-                        }
-                    </app-responsive-grid>
+                </app-responsive-grid>
 
-                    <app-infinite-scroller [totalLoads]="this.totalLoads" [isLoading]="this.isLoading" [listInfo]="this.currentList.listInfo" (loadData)="loadNextPage()" /> 
-                }
+                <app-infinite-scroller [totalLoads]="this.totalLoads" [isLoading]="this.isLoading" [listInfo]="this.currentList.listInfo" (loadData)="loadNextPage()" /> 
             }
         </ng-container>
     </app-entity-list>
