@@ -82,13 +82,6 @@ export class AdminUserSettingsComponent {
     protected showRoleMenu: boolean = false;
     protected hasPendingMetadataChanges: boolean = false;
 
-    protected adminValue: UserRoles = UserRoles.Admin;
-    protected moderatorValue: UserRoles = UserRoles.Moderator;
-    protected curatorValue: UserRoles = UserRoles.Curator;
-    protected trustedValue: UserRoles = UserRoles.Trusted;
-    protected userValue: UserRoles = UserRoles.User;
-    protected restrictedValue: UserRoles = UserRoles.Restricted;
-
     protected planets: PlanetInfo | undefined;
     protected isMobile: boolean = false;
 
