@@ -100,13 +100,12 @@ export class LevelLeaderboardComponent {
     }
 
     initList() {
-        // TODO use ClientService for caching
         this.currentList = {
             data: [],
             listInfo: defaultListInfo,
         };
         this.loadNextPage();
-        this.totalLoads = 1; // reset count, 1 because of the load we've just done
+        this.totalLoads = 1;
         this.cd.detectChanges();
     }
 
@@ -122,7 +121,6 @@ export class LevelLeaderboardComponent {
         // TODO re-implement caching, but in ClientService instead to make it easier to manage + more effective
         this.client.getScoresForLevel(this.level.levelId, scoreType, skip, count).subscribe({
             error: error => {
-                // TODO show on component instead of in a banner
                 const apiError: RefreshApiError | undefined = error.error?.error;
                 this.errorMessage = apiError == null ? error.message : apiError.message;
                 

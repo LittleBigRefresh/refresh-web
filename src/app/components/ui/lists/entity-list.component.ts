@@ -64,12 +64,12 @@ import { ListWithData } from '../../../api/list-with-data';
         <ng-content select="[listingContent]" />
       }
 
-      <!-- If totalItems is still -1, it's still uninitialized, because the list hasn't been downloaded yet -->
+      <!-- If totalItems is 0, then the list has been initialized (we've received a response), but we've received an empty list -->
       @else if (entityList.listInfo.totalItems === 0) {
         <ng-content select="[noItemsContent]" />
       }
 
-      <!-- If totalItems is above -1 (list is initialized), but we have 0 items in page, then we received an empty list -->
+      <!-- If totalItems is still -1, it's still uninitialized, because the list hasn't been downloaded yet -->
       @else {
         <ng-content select="[loadingContent]" />
       }

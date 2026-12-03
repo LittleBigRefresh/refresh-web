@@ -96,13 +96,12 @@ export class UserPhotoListingComponent {
     }
 
     initList() {
-        // TODO use ClientService for caching
         this.currentList = {
             data: [],
             listInfo: defaultListInfo,
         };
         this.loadNextPage();
-        this.totalLoads = 1; // reset count, 1 because of the load we've just done
+        this.totalLoads = 1;
         this.cd.detectChanges();
     }
 
