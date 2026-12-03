@@ -79,30 +79,31 @@ export class UserPhotoListingComponent {
                     },
                     next: user => {
                         this.user = user;
+                        this.initList();
                         this.cd.detectChanges();
-                        let route: PhotoCategoryRoute = PhotoCategoryRoute.ByUser;
                         
                         this.filterForm.controls.photoCategory.valueChanges.subscribe(value => {
                             // TODO find proper fix for duplicate emits
-                            if (value && value !== this.currentCategory) {
+                            if (value !== null && value !== this.currentCategory) {
                                 this.currentCategory = value;
-
-                                // TODO use ClientService for caching
-                                this.currentList = {
-                                    data: [],
-                                    listInfo: defaultListInfo,
-                                };
-                                this.loadNextPage();
-                                this.totalLoads = 1; // reset count, 1 because of the load we've just done
-                                this.cd.detectChanges();
+                                this.initList();
                             }
                         });
-
-                        this.filterForm.controls.photoCategory.setValue(route);
                     }
                 });
             }
         });
+    }
+
+    initList() {
+        // TODO use ClientService for caching
+        this.currentList = {
+            data: [],
+            listInfo: defaultListInfo,
+        };
+        this.loadNextPage();
+        this.totalLoads = 1; // reset count, 1 because of the load we've just done
+        this.cd.detectChanges();
     }
 
     loadNextPage() {

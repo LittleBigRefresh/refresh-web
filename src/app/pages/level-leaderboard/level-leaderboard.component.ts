@@ -84,31 +84,30 @@ export class LevelLeaderboardComponent {
                 },
                 next: level => {
                     this.level = level;
+                    this.initList();
                     this.cd.detectChanges();
 
-                    this.route.queryParams.subscribe(query => {
-
-                        this.filterForm.controls.scoreType.valueChanges.subscribe(value => {
-                            // TODO find proper fix for duplicate emits
-                            if (value !== null && value !== this.currentScoreType) {
-                                this.currentScoreType = value;
-
-                                // TODO use ClientService for caching
-                                this.currentList = {
-                                    data: [],
-                                    listInfo: defaultListInfo,
-                                };
-                                this.loadNextPage();
-                                this.totalLoads = 1; // reset count, 1 because of the load we've just done
-                                this.cd.detectChanges();
-                            }
-                        });
-
-                        this.filterForm.controls.scoreType.setValue(level.levelType === LevelType.Cutscene ? 0 : 1);
+                    this.filterForm.controls.scoreType.valueChanges.subscribe(value => {
+                        // TODO find proper fix for duplicate emits
+                        if (value !== null && value !== this.currentScoreType) {
+                            this.currentScoreType = value;
+                            this.initList();
+                        }
                     });
                 }
             });
         });
+    }
+
+    initList() {
+        // TODO use ClientService for caching
+        this.currentList = {
+            data: [],
+            listInfo: defaultListInfo,
+        };
+        this.loadNextPage();
+        this.totalLoads = 1; // reset count, 1 because of the load we've just done
+        this.cd.detectChanges();
     }
 
     loadNextPage() {

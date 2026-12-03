@@ -54,7 +54,7 @@ export class UserComponent {
   ) {
     this.layout.isMobile.subscribe(v => this.isMobile = v);
   }
-  
+
   ngOnInit() {
     this.route.params.subscribe(params => {
       const username: string | undefined = params['username'];
@@ -64,6 +64,13 @@ export class UserComponent {
         this.user = user;
         this.relations = user.ownRelations;
         this.cd.detectChanges();
+      });
+
+      this.auth.user.subscribe(ownUser => {
+        if (ownUser && this.ownUser == null) {
+          this.ownUser = ownUser;
+          this.cd.detectChanges();
+        }
       });
     });
   }
