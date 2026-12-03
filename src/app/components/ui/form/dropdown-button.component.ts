@@ -14,7 +14,7 @@ import { faChevronDown, faChevronUp } from '@fortawesome/free-solid-svg-icons';
     template: `
         <app-dropdown-menu [showMenu]="showDropdownMenu" offsets="top-9 -left-5" [width]="menuWidth">
             <app-button trigger
-                width="flex flex-shrink justify-evenly flex-grow w-42 text-nowrap"
+                class="flex flex-shrink justify-evenly flex-grow w-42 text-nowrap"
                 [text]="buttonText"
                 [icon]="showDropdownMenu ? faChevronUp : faChevronDown"
                 [color]="buttonColor"
