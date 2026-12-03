@@ -91,13 +91,16 @@ export class LevelEditComponent {
   isUserModerator: boolean = false;
   isUserPublisher: boolean = false;
 
-  constructor(private client: ClientService, protected banner: BannerService, route: ActivatedRoute, 
+  constructor(private client: ClientService, protected banner: BannerService, protected route: ActivatedRoute, 
               protected layout: LayoutService, private auth: AuthenticationService, protected cd: ChangeDetectorRef,
               @Inject(PLATFORM_ID) platformId: Object, private router: Router, private slug: SlugPipe, protected gamePipe: GamePipe)
   {
     this.isBrowser = isPlatformBrowser(platformId);
+    this.layout.isMobile.subscribe(v => this.isMobile = v);
+  }
 
-    route.params.subscribe(params => {
+  ngOnInit() {
+    this.route.params.subscribe(params => {
       const id: number = +params['id'];
       this.client.getLevelById(id).subscribe(data => {
         if(!this.level && data) {
@@ -116,13 +119,18 @@ export class LevelEditComponent {
               this.isUserCurator = user.role >= UserRoles.Curator;
               this.isUserModerator = user.role >= UserRoles.Moderator;
               this.cd.detectChanges();
+
+              this.curatorForm.controls.gameVersion.valueChanges.subscribe(value => {
+                // TODO find proper fix for duplicate emits
+                if (value !== null) {
+                  this.setGame(value);
+                }
+              });
             }
           });
         }
       });
     });
-
-    this.layout.isMobile.subscribe(v => this.isMobile = v);
   }
 
   checkTitleChanges() {

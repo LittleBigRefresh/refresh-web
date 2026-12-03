@@ -1,4 +1,5 @@
 import {Component, Input} from '@angular/core';
+import {NgClass} from '@angular/common';
 import {ReactiveFormsModule} from "@angular/forms";
 import { DropdownMenuComponent } from './dropdown-menu.component';
 import { ButtonComponent } from './button.component';
@@ -9,12 +10,14 @@ import { faChevronDown, faChevronUp } from '@fortawesome/free-solid-svg-icons';
     imports: [
     ReactiveFormsModule,
     DropdownMenuComponent,
-    ButtonComponent
+    ButtonComponent,
+    NgClass
 ],
     template: `
         <app-dropdown-menu [showMenu]="showDropdownMenu" offsets="top-9 -left-5" [width]="menuWidth">
             <app-button trigger
-                class="flex flex-shrink justify-evenly flex-grow w-42 text-nowrap"
+                class="flex flex-shrink justify-evenly flex-grow text-nowrap"
+                [ngClass]="'w-' + buttonWidth"
                 [text]="buttonText"
                 [icon]="showDropdownMenu ? faChevronUp : faChevronDown"
                 [color]="buttonColor"
@@ -37,6 +40,7 @@ export class DropdownButtonComponent {
     @Input() buttonColor: string = "bg-secondary";
     @Input() enabled: boolean = true;
     @Input() menuWidth: number = 56;
+    @Input() buttonWidth: number = 42;
 
     showDropdownMenu: boolean = false;
 

@@ -12,7 +12,7 @@ import { RadioButtonGroupComponent } from './radio-button-group.component';
 ],
     template: `
         <app-dropdown-button [buttonText]="textPipe?.transform(value) ?? value"
-            [buttonColor]="buttonColor" [enabled]="enabled" [menuWidth]="menuWidth">
+            [buttonColor]="buttonColor" [enabled]="enabled" [menuWidth]="menuWidth" [buttonWidth]="buttonWidth">
 
             <app-radio-button-group content [ctrlName]="ctrlName" [buttonValues]="buttonValues" [textPipe]="textPipe"
                 [form]="form" />
@@ -26,6 +26,7 @@ export class DropdownRadioButtonComponent {
     @Input() buttonColor: string = "bg-secondary";
     @Input() enabled: boolean = true;
     @Input() menuWidth: number = 56;
+    @Input() buttonWidth: number = 42;
 
     // inputs for radio group
     @Input({required: true}) ctrlName: string = "";

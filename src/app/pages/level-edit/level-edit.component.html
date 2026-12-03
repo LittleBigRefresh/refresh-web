@@ -49,14 +49,14 @@
 
       <div class="flex flex-row flex-wrap gap-x-2 gap-y-1 justify-start">
         <p class="w-42 text-2xl content-center">Game version:</p>
-        <app-dropdown-radio-button-group ctrlName="game" [buttonValues]="[
+        <app-dropdown-radio-button-group ctrlName="gameVersion" [buttonValues]="[
             gameVersion.LBP1,
             gameVersion.LBP2,
             gameVersion.LBP3,
             gameVersion.LBPVita,
             gameVersion.LBPPSP,
             gameVersion.BetaBuild,
-          ]" [textPipe]="gamePipe" [form]="curatorForm">
+          ]" [textPipe]="gamePipe" [form]="curatorForm" [buttonWidth]="52" [menuWidth]="64" [buttonColor]="gameButtonColor">
         </app-dropdown-radio-button-group>
       </div>
 
