@@ -139,18 +139,6 @@ export class UserProfileSettingsComponent {
         this.doesPageHavePendingChanges();
     }
 
-    setLevelVisibility(input: ContentVisibility) {
-        this.settingsForm.controls.levelVisibility.setValue(input);
-        this.hasLevelVisibilityChanged = input != this.ownUser!.levelVisibility;
-        this.doesPageHavePendingChanges();
-    }
-
-    setProfileVisibility(input: ContentVisibility) {
-        this.settingsForm.controls.profileVisibility.setValue(input);
-        this.hasProfileVisibilityChanged = input != this.ownUser!.profileVisibility;
-        this.doesPageHavePendingChanges();
-    }
-
     doesPageHavePendingChanges() {
         this.hasPendingChanges =
             this.hasDescriptionChanged
@@ -165,8 +153,6 @@ export class UserProfileSettingsComponent {
     }
 
     updateInputs(user: ExtendedUser) {
-        this.hasPendingChanges = false;
-
         this.iconHash = user.iconHash;
         this.settingsForm.controls.description.setValue(user.description);
 
@@ -179,6 +165,7 @@ export class UserProfileSettingsComponent {
         this.settingsForm.controls.levelVisibility.setValue(user.levelVisibility);
         this.settingsForm.controls.profileVisibility.setValue(user.profileVisibility);
 
+        this.hasPendingChanges = false;
         this.cd.detectChanges();
     }
 

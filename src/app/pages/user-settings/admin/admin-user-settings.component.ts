@@ -189,7 +189,6 @@ export class AdminUserSettingsComponent {
 
     private updateInputs(user: ExtendedUser) {
         this.targetUser = user;
-        this.hasPendingMetadataChanges = false;
 
         this.shouldResetIcon = false;
         this.shouldResetVitaIcon = false;
@@ -207,6 +206,7 @@ export class AdminUserSettingsComponent {
         this.metadataForm.controls.username.setValue(user.username);
         this.metadataForm.controls.role.setValue(user.role);
 
+        this.hasPendingMetadataChanges = false;
         this.cd.detectChanges();
     }
 
