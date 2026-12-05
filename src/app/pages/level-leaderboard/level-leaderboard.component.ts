@@ -75,10 +75,9 @@ export class LevelLeaderboardComponent {
         this.route.params.subscribe(params => {
             const levelId: number = +params['id'];
 
-            // TODO levels aren't cached yet, so this will lead to double reqests on previews. Cache levels in ClientService to avoid that.
+            // TODO levels aren't cached yet, so this will lead to double requests on previews. Cache levels in ClientService to avoid that.
             this.client.getLevelById(levelId).subscribe({
                 error: error => {
-                    // TODO show on component instead of in a banner
                     const apiError: RefreshApiError | undefined = error.error?.error;
                     this.errorMessage = apiError == null ? error.message : apiError.message;
                 },
