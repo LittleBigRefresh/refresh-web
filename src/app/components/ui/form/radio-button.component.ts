@@ -12,7 +12,7 @@ import {FormGroup, ReactiveFormsModule} from "@angular/forms";
             <input type="radio" [id]=id [formControlName]="ctrlName" [name]="ctrlName" [value]=value class="cursor-pointer outline-hidden bg-teritary placeholder:text-gentle placeholder:italic" [required]="required">
             
             @if (label.length > 0) {
-                <label [for]=id class="text-base hyphens-manual ml-3 cursor-pointer">{{label}}</label>
+                <label [for]=id class="text-base hyphens-manual pl-3 cursor-pointer min-w-full">{{label}}</label>
             }
         </div>
     `
@@ -20,10 +20,10 @@ import {FormGroup, ReactiveFormsModule} from "@angular/forms";
 export class RadioButtonComponent {
   @Input({required: true}) label: string = "";
 
-  @Input({required: true}) form: FormGroup = null!;
   @Input({required: true}) ctrlName: string = "";
-  @Input({required: true}) value: number = -1;
+  @Input({required: true}) value: string | number = -1;
   @Input({required: true}) id: string = "";
+  @Input({required: true}) form: FormGroup = null!;
 
   @Input() required: boolean = true;
 }

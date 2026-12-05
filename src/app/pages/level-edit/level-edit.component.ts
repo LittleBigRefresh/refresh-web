@@ -2,7 +2,7 @@ import {Component, Inject, PLATFORM_ID, ChangeDetectionStrategy, ChangeDetectorR
 import {Level} from "../../api/types/levels/level";
 import {ClientService} from "../../api/client.service";
 import {ActivatedRoute, Router} from "@angular/router";
-import { AsyncPipe, isPlatformBrowser, NgClass } from "@angular/common";
+import { AsyncPipe, isPlatformBrowser } from "@angular/common";
 import {LevelAvatarComponent} from "../../components/ui/photos/level-avatar.component";
 import {GamePipe} from "../../pipes/game.pipe";
 import {LayoutService} from "../../services/layout.service";
@@ -22,12 +22,11 @@ import { sha1Async } from '../../helpers/crypto';
 import { CheckboxComponent } from "../../components/ui/form/checkbox.component";
 import { GameVersion } from '../../api/types/game-version';
 import { FaIconComponent } from "@fortawesome/angular-fontawesome";
-import { RadioButtonComponent } from "../../components/ui/form/radio-button.component";
 import { TextAreaComponent } from "../../components/ui/form/textarea.component";
 import { DateComponent } from "../../components/ui/info/date.component";
-import { DropdownMenuComponent } from "../../components/ui/form/dropdown-menu.component";
 import { SlugPipe } from '../../pipes/slug.pipe';
 import { DialogComponent } from "../../components/ui/dialog.component";
+import { DropdownRadioButtonComponent } from '../../components/ui/form/dropdown-radio-button-group.component';
 
 @Component({
     selector: 'app-level-edit',
@@ -40,15 +39,14 @@ import { DialogComponent } from "../../components/ui/dialog.component";
     TextboxComponent,
     CheckboxComponent,
     FaIconComponent,
-    RadioButtonComponent,
-    GamePipe,
     TextAreaComponent,
     DateComponent,
-    DropdownMenuComponent,
-    DialogComponent
+    DialogComponent,
+    DropdownRadioButtonComponent,
 ],
     providers: [
-        SlugPipe
+        SlugPipe,
+        GamePipe,
     ],
     changeDetection: ChangeDetectionStrategy.Eager,
     templateUrl: './level-edit.component.html'
@@ -93,13 +91,16 @@ export class LevelEditComponent {
   isUserModerator: boolean = false;
   isUserPublisher: boolean = false;
 
-  constructor(private client: ClientService, protected banner: BannerService, route: ActivatedRoute, 
+  constructor(private client: ClientService, protected banner: BannerService, protected route: ActivatedRoute, 
               protected layout: LayoutService, private auth: AuthenticationService, protected cd: ChangeDetectorRef,
-              @Inject(PLATFORM_ID) platformId: Object, private router: Router, private slug: SlugPipe)
+              @Inject(PLATFORM_ID) platformId: Object, private router: Router, private slug: SlugPipe, protected gamePipe: GamePipe)
   {
     this.isBrowser = isPlatformBrowser(platformId);
+    this.layout.isMobile.subscribe(v => this.isMobile = v);
+  }
 
-    route.params.subscribe(params => {
+  ngOnInit() {
+    this.route.params.subscribe(params => {
       const id: number = +params['id'];
       this.client.getLevelById(id).subscribe(data => {
         if(!this.level && data) {
@@ -118,13 +119,18 @@ export class LevelEditComponent {
               this.isUserCurator = user.role >= UserRoles.Curator;
               this.isUserModerator = user.role >= UserRoles.Moderator;
               this.cd.detectChanges();
+
+              this.curatorForm.controls.gameVersion.valueChanges.subscribe(value => {
+                // TODO find proper fix for duplicate emits
+                if (value !== null) {
+                  this.setGame(value);
+                }
+              });
             }
           });
         }
       });
     });
-
-    this.layout.isMobile.subscribe(v => this.isMobile = v);
   }
 
   checkTitleChanges() {
@@ -361,4 +367,5 @@ export class LevelEditComponent {
   protected readonly faChevronDown = faChevronDown;
   protected readonly faChevronUp = faChevronUp;
   protected readonly faSignOutAlt = faSignOutAlt;
+  protected readonly gameVersion = GameVersion;
 }

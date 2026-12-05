@@ -1,199 +1,152 @@
-import {Component, Inject, PLATFORM_ID, ChangeDetectionStrategy, ChangeDetectorRef} from '@angular/core';
-import {Level} from "../../api/types/levels/level";
-import {ClientService, defaultPageSize} from "../../api/client.service";
-import {ActivatedRoute, Params, Router} from "@angular/router";
-import { AsyncPipe, isPlatformBrowser, NgClass } from "@angular/common";
-import {LayoutService} from "../../services/layout.service";
-import {AuthenticationService} from "../../api/authentication.service";
-import { ExtendedUser } from '../../api/types/users/extended-user';
-import { UserRoles } from '../../api/types/users/user-roles';
-import { PageTitleComponent } from "../../components/ui/text/page-title.component";
-import { ButtonComponent } from "../../components/ui/form/button.component";
-import { faChevronDown, faChevronUp, faTrash, faUser, faUsers } from '@fortawesome/free-solid-svg-icons';
-import { FormControl, FormGroup } from '@angular/forms';
+import { Component, ChangeDetectionStrategy, Input, Inject, PLATFORM_ID, signal, ChangeDetectorRef } from '@angular/core';
+import { ClientService, defaultPageSize } from '../../api/client.service';
+import { ActivatedRoute } from '@angular/router';
+import { ContainerComponent } from '../../components/ui/container.component';
+import { ResponsiveGridComponent } from '../../components/ui/responsive-grid.component';
 import { BannerService } from '../../banners/banner.service';
 import { RefreshApiError } from '../../api/refresh-api-error';
-import { RadioButtonComponent } from "../../components/ui/form/radio-button.component";
-import { DropdownMenuComponent } from "../../components/ui/form/dropdown-menu.component";
-import { SlugPipe } from '../../pipes/slug.pipe';
-import { Score } from '../../api/types/levels/score';
-import { ScoreTypePipe } from '../../pipes/score-type.pipe';
-import { defaultListInfo, RefreshApiListInfo } from '../../api/refresh-api-list-info';
-import { InfiniteScrollerComponent } from "../../components/ui/infinite-scroller.component";
-import { ScorePreviewComponent } from "../../components/items/score-preview.component";
-import { LevelLinkComponent } from "../../components/ui/text/links/level-link.component";
-import { ContainerHeaderComponent } from "../../components/ui/container-header.component";
-import { LevelType } from '../../api/types/levels/level-type';
+import { EntityListComponent } from '../../components/ui/lists/entity-list.component';
+import { DropdownRadioButtonComponent } from '../../components/ui/form/dropdown-radio-button-group.component';
+import { isPlatformBrowser } from '@angular/common';
 import { ListWithData } from '../../api/list-with-data';
+import { defaultListInfo } from '../../api/refresh-api-list-info';
+import { Level } from '../../api/types/levels/level';
+import { Score } from '../../api/types/levels/score';
+import { LevelType } from '../../api/types/levels/level-type';
+import { ScorePreviewComponent } from '../../components/items/score-preview.component';
+import { SlugPipe } from '../../pipes/slug.pipe';
+import { ScoreTypePipe } from '../../pipes/score-type.pipe';
+import { LevelLinkComponent } from '../../components/ui/text/links/level-link.component';
+import { InfiniteScrollerComponent } from '../../components/ui/infinite-scroller.component';
+import { FormControl, FormGroup } from '@angular/forms';
+import { DividerComponent } from '../../components/ui/divider.component';
 
 @Component({
     selector: 'app-level-leaderboard',
     imports: [
-    PageTitleComponent,
-    ButtonComponent,
-    RadioButtonComponent,
-    DropdownMenuComponent,
-    InfiniteScrollerComponent,
+    ContainerComponent,
+    ResponsiveGridComponent,
+    EntityListComponent,
+    DropdownRadioButtonComponent,
     ScorePreviewComponent,
-    ScoreTypePipe,
+    SlugPipe,
     LevelLinkComponent,
-    ContainerHeaderComponent
+    InfiniteScrollerComponent,
+    DividerComponent,
 ],
     providers: [
         SlugPipe,
         ScoreTypePipe
     ],
+    templateUrl: './level-leaderboard.component.html',
     changeDetection: ChangeDetectionStrategy.Eager,
-    templateUrl: './level-leaderboard.component.html'
+    styles: ``
 })
+
+// This component has inputs because it's intended to also be usable as a component
+// on the level info page for the leaderboard preview.
 export class LevelLeaderboardComponent {
-  level: Level | undefined | null;
-  // TODO: probably rethink this way of caching once we start using more filters (showAll etc)
-  scoresPerType: Map<number, ListWithData<Score>> = new Map();
-  currentScores: Score[] = []; // current view of the scores
-  listInfo: RefreshApiListInfo = defaultListInfo;
-  isLoading: boolean = false;
-  
-  //private queryParams: Params = {};
-  protected mayDeleteScores: boolean = false;
-  
-  protected readonly isBrowser: boolean;
-  protected ownUser: ExtendedUser | undefined;
+    @Input() isPreview: boolean = false;
+    level: Level = null!;
 
-  filterForm = new FormGroup({
-    // TODO: showAll parameter
-    scoreType: new FormControl(0)
-  });
-  showFilterMenu: boolean = false;
+    filterForm = new FormGroup({
+        scoreType: new FormControl(1)
+    });
 
-  constructor(private client: ClientService, protected banner: BannerService, route: ActivatedRoute, 
-              protected layout: LayoutService, private auth: AuthenticationService, protected cd: ChangeDetectorRef,
-              @Inject(PLATFORM_ID) platformId: Object, private router: Router, private slug: SlugPipe)
-  {
-    this.isBrowser = isPlatformBrowser(platformId);
+    currentList: ListWithData<Score> = {
+        data: [],
+        listInfo: defaultListInfo,
+    };
+    currentScoreType: number | undefined; // avoid double requests
 
-    route.params.subscribe(params => {
-      const id: number = +params['id'];
-      this.client.getLevelById(id).subscribe({
-        error: error => {
-          // TODO show on page instead
-          const apiError: RefreshApiError | undefined = error.error?.error;
-          this.banner.warn("Failed to get level", apiError == null ? error.message : apiError.message);
-        },
+    errorMessage: string | undefined;
+    isLoading: boolean = false;
+    totalLoads: number = 0;
+    protected readonly isBrowser: boolean;
 
-        next: response => {
-          if (response) {
-            this.level = response;
-            // Type doesn't matter for cutscenes
-            this.filterForm.controls.scoreType.setValue(response.levelType === LevelType.Cutscene ? 0 : 1);
+    constructor(protected client: ClientService,
+        protected banner: BannerService, protected route: ActivatedRoute, @Inject(PLATFORM_ID) platformId: Object,
+        protected slug: SlugPipe, protected scoreTypePipe: ScoreTypePipe, protected cd: ChangeDetectorRef
+    ) {
+        this.isBrowser = isPlatformBrowser(platformId);
+    }
 
-            this.cd.detectChanges();
+    ngOnInit() {
+        this.route.params.subscribe(params => {
+            const levelId: number = +params['id'];
 
-            this.auth.user.subscribe(user => {
-              if (user) {
-                this.ownUser = user;
-                this.mayDeleteScores = user.role >= UserRoles.Moderator;
-                this.cd.detectChanges();
-              }
-            })
+            // TODO levels aren't cached yet, so this will lead to double requests on previews. Cache levels in ClientService to avoid that.
+            this.client.getLevelById(levelId).subscribe({
+                error: error => {
+                    const apiError: RefreshApiError | undefined = error.error?.error;
+                    this.errorMessage = apiError == null ? error.message : apiError.message;
+                },
+                next: level => {
+                    this.level = level;
+                    this.initList();
+                    this.cd.detectChanges();
 
-            if(this.isBrowser) {
-              window.history.replaceState({}, '', `/level/${response.levelId}/${this.slug.transform(response.title)}/leaderboard`);
-            }
-
-            /*
-            route.queryParams.subscribe((params: Params) => {
-              this.queryParams = params;
+                    this.filterForm.controls.scoreType.valueChanges.subscribe(value => {
+                        // TODO find proper fix for duplicate emits
+                        if (value !== null && value !== this.currentScoreType) {
+                            this.currentScoreType = value;
+                            this.initList();
+                        }
+                    });
+                }
             });
-            */
-          }
-        }
-      });
-    });
-  }
+        });
+    }
 
-  getNextPage(): void {
-    if(!this.level) return;
-
-    let scoreType: number = this.filterForm.controls.scoreType.getRawValue() ?? 0;
-    this.isLoading = true;
-
-    this.client.getScoresForLevel(this.level.levelId, scoreType, this.listInfo.nextPageIndex, defaultPageSize).subscribe({
-      error: error => {
-        this.isLoading = false;
-
-        // TODO show on page instead
-        const apiError: RefreshApiError | undefined = error.error?.error;
-        this.banner.warn("Failed to get scores", apiError == null ? error.message : apiError.message);
-      },
-      next: list => {
-        this.isLoading = false;
-
-        this.currentScores = this.currentScores.concat(list.data);
-        this.listInfo = list.listInfo;
+    initList() {
+        this.currentList = {
+            data: [],
+            listInfo: defaultListInfo,
+        };
+        this.loadNextPage();
+        this.totalLoads = 1;
         this.cd.detectChanges();
-      }
-    });
-  }
+    }
 
-  setScoreType(type: number) {
-    let previousType: number = this.filterForm.controls.scoreType.getRawValue()!;
-    this.scoresPerType.set(previousType, {
-      listInfo: this.listInfo,
-      data: this.currentScores,
-    });
+    loadNextPage() {
+        if (!this.level) return;
 
-    this.filterForm.controls.scoreType.setValue(type);
+        const scoreType: number = this.filterForm.controls.scoreType.getRawValue()!;
+
+        let count: number = this.isPreview ? 10 : defaultPageSize;
+        let skip: number = this.isPreview ? 0 : this.currentList.listInfo.nextPageIndex;
+        this.isLoading = true;
+        
+        // TODO re-implement caching, but in ClientService instead to make it easier to manage + more effective
+        this.client.getScoresForLevel(this.level.levelId, scoreType, skip, count).subscribe({
+            error: error => {
+                const apiError: RefreshApiError | undefined = error.error?.error;
+                this.errorMessage = apiError == null ? error.message : apiError.message;
+                
+                this.isLoading = false;
+                this.cd.detectChanges();
+            },
+            next: page => {
+                this.currentList.data = this.currentList.data.concat(page.data);
+                this.currentList.listInfo = page.listInfo;
+                
+                this.isLoading = false;
+                this.cd.detectChanges();
+            }
+        });
+    }
     
-    let cachedList: ListWithData<Score> | undefined = this.scoresPerType.get(type);
-    if (cachedList != null) {
-      this.currentScores = cachedList.data;
-      this.listInfo = cachedList.listInfo;
-      return;
+    removeScore(uuid: string) {
+        // Remove from current list by creating a new list, and then only copying the items
+        // whose ID doesn't match the deleted one.
+        let newCurrentList: Score[] = [];
+        for (let score of this.currentList.data) {
+            if (score.scoreId !== uuid) newCurrentList.push(score);
+        }
+
+        this.currentList.data = newCurrentList;
+        this.currentList.listInfo.totalItems--;
+        this.currentList.listInfo.nextPageIndex--;
+        this.cd.detectChanges();
     }
-
-    this.currentScores = [];
-    this.listInfo = defaultListInfo;
-    this.getNextPage();
-  }
-
-  scoreTypeButtonClick() {
-    this.showFilterMenu = !this.showFilterMenu;
-  }
-
-  removeScore(uuid: string) {
-    // Remove from cache
-    for (let [scoreType, oldList] of this.scoresPerType) {
-
-      let newList: Score[] = [];
-      for (let score of oldList.data) {
-        if (score.scoreId !== uuid) newList.push(score);
-      }
-
-      oldList.listInfo.totalItems--;
-      oldList.listInfo.nextPageIndex--;
-
-      this.scoresPerType.set(scoreType, {
-        listInfo: oldList.listInfo,
-        data: newList,
-      });
-    }
-
-    // Remove from current list
-    let newCurrentList: Score[] = [];
-    for (let score of this.currentScores) {
-      if (score.scoreId !== uuid) newCurrentList.push(score);
-    }
-
-    this.currentScores = newCurrentList;
-    this.listInfo.totalItems--;
-    this.listInfo.nextPageIndex--;
-    this.cd.detectChanges();
-  }
-
-  protected readonly faTrash = faTrash;
-  protected readonly faUser = faUser;
-  protected readonly faChevronDown = faChevronDown;
-  protected readonly faChevronUp = faChevronUp;
-  protected readonly faUsers = faUsers;
 }

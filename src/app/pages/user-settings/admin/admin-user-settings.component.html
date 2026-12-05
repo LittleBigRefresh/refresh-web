@@ -62,32 +62,23 @@
             <app-textarea class="w-full py-4" [icon]="faPencil" [form]="metadataForm" placeholder="Change this user's description..." 
                 ctrlName="description" type="description" (change)="checkDescriptionChanges()" [maxLength]="512" [showMaxLength]="true"></app-textarea>
             
-            @if (ownUser.role < adminValue) {
+            @if (ownUser.role < userRoles.Admin) {
                 <p>You don't have perms to update this user's role</p>
             }
-            @else if (targetUser.role < userValue) {
+            @else if (targetUser.role < userRoles.User) {
                 <p>This user's role cannot be updated this way due to their current role: {{ targetUser.role | role }}</p>
             }
             @else {
                 <div class="flex flex-row flex-wrap gap-x-4">
                     <p class="text-2xl content-center">Role:</p>
-                    <app-dropdown-menu [showMenu]="showRoleMenu" offsets="top-9 " [width]="32">
-                        <app-button trigger
-                            additionalButtonClasses="flex flex-shrink justify-evenly flex-grow text-nowrap"
-                            [text]="metadataForm.controls.role.getRawValue()! | role"
-                            [icon]="showRoleMenu ? faChevronUp : faChevronDown"
-                            color="bg-primary"
-                            (click)="roleDropdownButtonClick()">
-                        </app-button>
-                        <div class="" content>
-                            <app-radio-button label="Admin" [form]="metadataForm" ctrlName="role" id="r0" [value]='adminValue' (click)="setRole(adminValue)"></app-radio-button>
-                            <app-radio-button label="Moderator" [form]="metadataForm" ctrlName="role" id="r1" [value]='moderatorValue' (click)="setRole(moderatorValue)"></app-radio-button>
-                            <app-radio-button label="Curator" [form]="metadataForm" ctrlName="role" id="r2" [value]='curatorValue' (click)="setRole(curatorValue)"></app-radio-button>
-                            <app-radio-button label="Trusted" [form]="metadataForm" ctrlName="role" id="r3" [value]='trustedValue' (click)="setRole(trustedValue)"></app-radio-button>
-                            <app-radio-button label="User" [form]="metadataForm" ctrlName="role" id="r4" [value]='userValue' (click)="setRole(userValue)"></app-radio-button>
-                            <!-- all roles below cannot be set this way -->
-                        </div>
-                    </app-dropdown-menu>
+                    <app-dropdown-radio-button-group ctrlName="role" [buttonValues]="[
+                            userRoles.Admin,
+                            userRoles.Moderator,
+                            userRoles.Curator,
+                            userRoles.Trusted,
+                            userRoles.User,
+                        ]" [textPipe]="role" [form]="metadataForm">
+                    </app-dropdown-radio-button-group>
                 </div>
             }
         </div>
@@ -184,7 +175,7 @@
                             <app-button text="Ban" [icon]="faBan" color="bg-red" (click)="toggleBanDialog(true)"
                                 [enabled]="!waitingForPunishmentResponse && isPunishmentReady"></app-button>
                             <app-button text="Pardon instead" [icon]="faFlag" color="bg-green" (click)="togglePardonDialog(true)"
-                                [enabled]="!waitingForPunishmentResponse && targetUser.role <= restrictedValue"></app-button>
+                                [enabled]="!waitingForPunishmentResponse && targetUser.role <= userRoles.Restricted"></app-button>
                         </div>
                         @if (waitingForPunishmentResponse) {
                             <p>Waiting for response...</p>
