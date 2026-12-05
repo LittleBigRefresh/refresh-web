@@ -12,7 +12,11 @@ export function app(): express.Express {
   const browserDistFolder = resolve(serverDistFolder, '../browser');
   const indexHtml = join(serverDistFolder, 'index.server.html');
 
-  const commonEngine = new CommonEngine();
+  // Explicitly allow any hostname.
+  // TODO CommonEngine is now deprecated, so replace it eventually.
+  const commonEngine = new CommonEngine({
+    allowedHosts: ['*']
+  });
 
   server.set('view engine', 'html');
   server.set('views', browserDistFolder);
