@@ -29,7 +29,6 @@
             <p>No levels found! Try changing your filters...</p>
         </ng-container>
 
-        <!-- Disable hydration here until i figure out why it keeps failing with NG0501 -->
         <ng-container listingContent>
             @if (isPreview) {
                 @for (level of currentList.data; track level.levelId) {

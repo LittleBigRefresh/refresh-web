@@ -7,7 +7,7 @@ import { ContentVisibility } from '../api/types/content-visibility';
 })
 export class ContentVisibilityPipe implements PipeTransform {
 
-  // viewedByOwnUser: is this string formatted for the user themselves or another user viewed by a moderator
+  // viewedByOwnUser: is this string formatted for the user themselves or another user viewed by a moderator?
   transform(value: ContentVisibility, viewedByOwnUser: boolean = true): string {
     const pronoun: string = viewedByOwnUser ? "you" : "this user";
 

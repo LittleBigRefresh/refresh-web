@@ -85,6 +85,8 @@ export class UserProfileSettingsComponent {
     }
 
     ngOnInit() {
+        // This also always gets triggered by AuthenticationService.UpdateProfile on successful response,
+        // so we don't have to listen for success ourselves.
         this.auth.user.subscribe(user => {
             if (user) {
                 this.updateInputs(user);
@@ -185,7 +187,6 @@ export class UserProfileSettingsComponent {
             profileVisibility: this.settingsForm.controls.profileVisibility.getRawValue()!,
         };
 
-        // TODO make UpdateProfile return a Subject so we can properly untrack all our changes on success response
         this.auth.UpdateProfile(request);
     }
 

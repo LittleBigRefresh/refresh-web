@@ -32,7 +32,6 @@
             <p>No photos found! Try changing your filters...</p>
         </ng-container>
 
-        <!-- Disable hydration here until i figure out why it keeps failing with NG0501 -->
         <ng-container listingContent>
             @if (isPreview) {
                 @for (photo of currentList.data; track photo.photoId) {
