@@ -24,4 +24,6 @@ export interface Instance {
     
     activeContest: Contest | null;
     contactInfo: ContactInfo;
+
+    announcements: Announcement[];
 }
