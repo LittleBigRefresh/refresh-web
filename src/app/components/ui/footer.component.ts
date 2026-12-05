@@ -113,7 +113,6 @@ import { RouterLink } from "@angular/router";
             <p class="text-wrap">
               Server license:
               <a [href]="instance.softwareLicenseUrl" class="text-link hover:text-link-hover hover:underline">
-                <fa-icon class="pr-1"></fa-icon>
                 {{ instance.softwareLicenseName }}
               </a>
             </p>

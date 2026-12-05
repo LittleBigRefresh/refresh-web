@@ -102,10 +102,26 @@ export class LandingComponent implements OnDestroy {
         });
 
         client.getAllAnnouncements().subscribe({
-            error: error => {
-                // don't log, just print to console, as this isn't that important
-                const apiError: RefreshApiError | undefined = error.error?.error;
-                console.warn("Failed to retrieve announcements: " + (apiError == null ? error.message : apiError.message));
+            error: endpointError => {
+                // If we couldn't get from the dedicated endpoint, try to get from instance data instead.
+                // Don't show these errors on the web page, just print to console, as this isn't that important.
+                const endpointErrorMessage: RefreshApiError | undefined = endpointError.error?.error;
+                console.warn("Failed to retrieve announcements from dedicated endpoint, falling back to using instance data! Endpoint error: "
+                    + (endpointErrorMessage == null ? endpointError.message : endpointErrorMessage.message));
+
+                client.getInstance().subscribe({
+                    error: instanceError => {
+
+                        const instanceErrorMessage: RefreshApiError | undefined = instanceError.error?.error;
+                        console.warn("Failed to retrieve announcements from instance data as well: "
+                            + (instanceErrorMessage == null ? instanceError.message : instanceErrorMessage.message));
+                    },
+                    next: response => {
+                        this.announcements = response.announcements;
+                        this.changeDetector.detectChanges();
+                    }
+                });
+                
             },
             next: response => {
                 this.announcements = response;
