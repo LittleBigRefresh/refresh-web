@@ -19,6 +19,7 @@ import { faExclamationTriangle } from "@fortawesome/free-solid-svg-icons";
         @if (isNavItem) {
             @if (state != undefined) {
                 <app-navbar-item-two-state
+                    class="cursor-pointer"
                     [state]="state"
                     [title]="finalText"
                     [icon]="icon"
@@ -32,6 +33,7 @@ import { faExclamationTriangle } from "@fortawesome/free-solid-svg-icons";
             }
             @else {
                 <app-navbar-item
+                    class="cursor-pointer"
                     [title]="finalText"
                     [icon]="icon"
                     [href]="route"
@@ -45,6 +47,7 @@ import { faExclamationTriangle } from "@fortawesome/free-solid-svg-icons";
         @else {
             @if (state != undefined) {
                 <app-button-two-state
+                    class="cursor-pointer"
                     [state]="state"
                     [text]="finalText"
                     [icon]="icon"
