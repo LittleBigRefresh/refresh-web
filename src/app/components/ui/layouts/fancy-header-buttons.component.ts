@@ -2,12 +2,14 @@ import { Component, Input, TemplateRef, ViewChild, ViewContainerRef, ChangeDetec
 import { ButtonComponent } from "../form/button.component";
 import {faEllipsisV, faXmark} from "@fortawesome/free-solid-svg-icons";
 import { DropdownMenuComponent } from "../form/dropdown-menu.component";
+import { ClickOutside } from "../../../directives/click-outside";
 
 @Component({
     selector: 'app-fancy-header-buttons',
     imports: [
     ButtonComponent,
-    DropdownMenuComponent
+    DropdownMenuComponent,
+    ClickOutside,
 ],
     template: `
         <ng-template #moreButtonTemplate>
@@ -19,7 +21,8 @@ import { DropdownMenuComponent } from "../form/dropdown-menu.component";
             </app-button>
         </ng-template>
 
-        <app-dropdown-menu class="flex flex-row justify-end" [showMenu]="showMenu" offsets="top-9 right-0" [width]="48">
+        <app-dropdown-menu class="flex flex-row justify-end" [showMenu]="showMenu" offsets="top-9 right-0" [width]="48"
+            (appClickOutside)="showMenu = false">
             <div trigger #firstButtonContainer></div>
             <div trigger #secondButtonContainer></div>
             <div content #navItemsContainer></div>
