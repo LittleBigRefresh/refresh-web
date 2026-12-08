@@ -1,6 +1,6 @@
 import { Component, ChangeDetectionStrategy, ChangeDetectorRef } from "@angular/core";
 import { FormControl, FormGroup, ReactiveFormsModule } from "@angular/forms";
-import { faBan, faCamera, faCancel, faCheckCircle, faChevronDown, faChevronUp, faComment, faEarthAmerica, faFlag, 
+import { faBan, faCamera, faCancel, faCheckCircle, faComment, faEarthAmerica, faFlag, 
     faFloppyDisk, faGavel, faListOl, faPencil, faSignOutAlt, faStar, faTrash, faUser } from "@fortawesome/free-solid-svg-icons";
 import { AsyncPipe } from "@angular/common";
 import { UserRoles } from "../../../api/types/users/user-roles";
@@ -19,8 +19,6 @@ import { TextAreaComponent } from "../../../components/ui/form/textarea.componen
 import { TwoPaneLayoutComponent } from "../../../components/ui/layouts/two-pane-layout.component";
 import { ContainerComponent } from "../../../components/ui/container.component";
 import { PaneTitleComponent } from "../../../components/ui/text/pane-title.component";
-import { DropdownMenuComponent } from "../../../components/ui/form/dropdown-menu.component";
-import { RadioButtonComponent } from "../../../components/ui/form/radio-button.component";
 import { RolePipe } from "../../../pipes/role.pipe";
 import { DividerComponent } from "../../../components/ui/divider.component";
 import { TextboxComponent } from "../../../components/ui/form/textbox.component";
@@ -30,6 +28,7 @@ import { PunishUserRequest } from "../../../api/types/moderation/punish-user-req
 import { ConfirmationDialogComponent } from "../../../components/ui/confirmation-dialog.component";
 import { DarkContainerComponent } from "../../../components/ui/dark-container.component";
 import { UserAvatarComponent } from "../../../components/ui/photos/user-avatar.component";
+import { DropdownRadioButtonComponent } from "../../../components/ui/form/dropdown-radio-button-group.component";
 
 @Component({
     selector: 'app-admin-user-settings',
@@ -43,15 +42,14 @@ import { UserAvatarComponent } from "../../../components/ui/photos/user-avatar.c
     TwoPaneLayoutComponent,
     ContainerComponent,
     PaneTitleComponent,
-    DropdownMenuComponent,
-    RadioButtonComponent,
     DividerComponent,
     TextboxComponent,
     LabelComponent,
     ConfirmationDialogComponent,
     DarkContainerComponent,
     ReactiveFormsModule,
-    UserAvatarComponent
+    UserAvatarComponent,
+    DropdownRadioButtonComponent,
 ],
     providers: [
         RolePipe
@@ -83,13 +81,6 @@ export class AdminUserSettingsComponent {
 
     protected showRoleMenu: boolean = false;
     protected hasPendingMetadataChanges: boolean = false;
-
-    protected adminValue: UserRoles = UserRoles.Admin;
-    protected moderatorValue: UserRoles = UserRoles.Moderator;
-    protected curatorValue: UserRoles = UserRoles.Curator;
-    protected trustedValue: UserRoles = UserRoles.Trusted;
-    protected userValue: UserRoles = UserRoles.User;
-    protected restrictedValue: UserRoles = UserRoles.Restricted;
 
     protected planets: PlanetInfo | undefined;
     protected isMobile: boolean = false;
@@ -123,6 +114,14 @@ export class AdminUserSettingsComponent {
                                         else {
                                             this.updateInputs(user);
                                             this.getPlanets(user.userId);
+                                            
+                                            // TODO move to separate method, and listen to other inputs' updates in a similar way
+                                            this.metadataForm.controls.role.valueChanges.subscribe(value => {
+                                                if (value !== null) {
+                                                    this.hasRoleChanged = value !== this.targetUser!.role;
+                                                    this.doesMetadataHavePendingChanges();
+                                                }
+                                            });
                                         }
 
                                         this.cd.detectChanges();
@@ -167,12 +166,6 @@ export class AdminUserSettingsComponent {
         this.doesMetadataHavePendingChanges();
     }
 
-    protected setRole(input: UserRoles) {
-        this.metadataForm.controls.role.setValue(input);
-        this.hasRoleChanged = input !== this.targetUser!.role;
-        this.doesMetadataHavePendingChanges();
-    }
-
     private overrideRole(input: UserRoles) {
         if (!this.targetUser) return;
         this.targetUser.role = input;
@@ -196,7 +189,6 @@ export class AdminUserSettingsComponent {
 
     private updateInputs(user: ExtendedUser) {
         this.targetUser = user;
-        this.hasPendingMetadataChanges = false;
 
         this.shouldResetIcon = false;
         this.shouldResetVitaIcon = false;
@@ -214,6 +206,7 @@ export class AdminUserSettingsComponent {
         this.metadataForm.controls.username.setValue(user.username);
         this.metadataForm.controls.role.setValue(user.role);
 
+        this.hasPendingMetadataChanges = false;
         this.cd.detectChanges();
     }
 
@@ -532,8 +525,6 @@ export class AdminUserSettingsComponent {
     protected readonly faPencil = faPencil;
     protected readonly faFloppyDisk = faFloppyDisk;
     protected readonly faTrash = faTrash;
-    protected readonly faChevronDown = faChevronDown;
-    protected readonly faChevronUp = faChevronUp;
     protected readonly faUser = faUser;
     protected readonly faCancel = faCancel;
     protected readonly faSignOutAlt = faSignOutAlt;
@@ -546,4 +537,5 @@ export class AdminUserSettingsComponent {
     protected readonly faListOl = faListOl;
     protected readonly faComment = faComment;
     protected readonly faStar = faStar;
+    protected readonly userRoles = UserRoles;
 }

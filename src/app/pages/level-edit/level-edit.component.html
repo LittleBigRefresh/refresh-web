@@ -49,24 +49,15 @@
 
       <div class="flex flex-row flex-wrap gap-x-2 gap-y-1 justify-start">
         <p class="w-42 text-2xl content-center">Game version:</p>
-        <app-dropdown-menu [showMenu]="showGameMenu" offsets="top-9 -left-5" [width]="64">
-          <app-button trigger
-            additionalButtonClasses="flex flex-shrink justify-evenly flex-grow text-nowrap"
-            [text]="curatorForm.controls.gameVersion.getRawValue()! | game"
-            [icon]="showGameMenu ? faChevronUp : faChevronDown"
-            [color]="gameButtonColor"
-            (click)="gameButtonClick()">
-          </app-button>
-          <div class="" content>
-            <app-radio-button [label]="0 | game" [form]="curatorForm" ctrlName="gameVersion" id="g0" [value]='0' (click)="setGame(0)"></app-radio-button>
-            <app-radio-button [label]="1 | game" [form]="curatorForm" ctrlName="gameVersion" id="g1" [value]='1' (click)="setGame(1)"></app-radio-button>
-            <app-radio-button [label]="2 | game" [form]="curatorForm" ctrlName="gameVersion" id="g2" [value]='2' (click)="setGame(2)"></app-radio-button>
-            <app-radio-button [label]="3 | game" [form]="curatorForm" ctrlName="gameVersion" id="g3" [value]='3' (click)="setGame(3)"></app-radio-button>
-            <app-radio-button [label]="4 | game" [form]="curatorForm" ctrlName="gameVersion" id="g4" [value]='4' (click)="setGame(4)"></app-radio-button>
-            <!-- 5 = Website, which is invalid -->
-            <app-radio-button [label]="6 | game" [form]="curatorForm" ctrlName="gameVersion" id="g6" [value]='6' (click)="setGame(6)"></app-radio-button>
-          </div>
-        </app-dropdown-menu>
+        <app-dropdown-radio-button-group ctrlName="gameVersion" [buttonValues]="[
+            gameVersion.LBP1,
+            gameVersion.LBP2,
+            gameVersion.LBP3,
+            gameVersion.LBPVita,
+            gameVersion.LBPPSP,
+            gameVersion.BetaBuild,
+          ]" [textPipe]="gamePipe" [form]="curatorForm" [buttonWidth]="52" [menuWidth]="64" [buttonColor]="gameButtonColor">
+        </app-dropdown-radio-button-group>
       </div>
 
       <div class="flex flex-col flex-grow max-w-96 max-lg:w-auto gap-y-2.5">

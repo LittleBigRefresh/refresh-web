@@ -1,4 +1,4 @@
-import {Component, EventEmitter, Input, Output, ChangeDetectionStrategy} from '@angular/core';
+import {Component, EventEmitter, Input, Output, ChangeDetectionStrategy, ChangeDetectorRef} from '@angular/core';
 import { Score } from '../../api/types/levels/score';
 import {UserLinkComponent} from "../ui/text/links/user-link.component";
 import {DateComponent} from "../ui/info/date.component";
@@ -38,10 +38,11 @@ import { BannerService } from '../../banners/banner.service';
     changeDetection: ChangeDetectionStrategy.Eager,
     template: `
     <div class="my-5 px-2.5 flex items-center">
-      <app-score-router-link [score]="score" class="text-2xl mr-2 min-w-8">
+      <app-score-router-link [score]="score" class="text-2xl pr-6 min-w-8">
         <span [ngClass]="rankStyle" class="transition-colors">#{{ score.rank }}</span>
       </app-score-router-link>
-      <div class="flex flex-col">
+
+      <div class="flex flex-col flex-grow">
         <div class="flex flex-row justify-between gap-x-2">
           <app-score-router-link class="text-lg" [score]="score">{{ score.score | number }} points</app-score-router-link>
           @if (showDeleteButton) {
@@ -88,11 +89,12 @@ export class ScorePreviewComponent {
   protected enableDeleteButton: boolean = true;
 
   constructor(private auth: AuthenticationService, private client: ClientService, protected layout: LayoutService, 
-              private banner: BannerService) {
+              private banner: BannerService, protected cd: ChangeDetectorRef) {
     auth.user.subscribe(user => {
       if (user) {
         this.ownUser = user;
         this.showDeleteButton = user.role >= UserRoles.Moderator;
+        cd.detectChanges();
       }
     });
 
@@ -105,6 +107,8 @@ export class ScorePreviewComponent {
       if (player.userId !== this.score.publisher.userId)
         this.playersExcludingPublisher.push(player);
     });
+
+    this.cd.detectChanges();
   }
 
   toggleDeleteDialog(visibility: boolean) {

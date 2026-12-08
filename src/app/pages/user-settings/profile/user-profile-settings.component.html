@@ -48,17 +48,21 @@
                         <p>
                             Your levels are visible to...
                         </p>
-                        <app-radio-button label="Everyone" [form]="settingsForm" ctrlName="levelVisibility" id="l0" [value]='0' (click)="setLevelVisibility(0)"></app-radio-button>
-                        <app-radio-button label="Signed in users only" [form]="settingsForm" ctrlName="levelVisibility" id="l1" [value]='1' (click)="setLevelVisibility(1)"></app-radio-button>
-                        <app-radio-button label="Just you and staff" [form]="settingsForm" ctrlName="levelVisibility" id="l2" [value]='2' (click)="setLevelVisibility(2)"></app-radio-button>
+                        <app-radio-button-group ctrlName="levelVisibility" [buttonValues]="[
+                            contentVisibility.Everyone,
+                            contentVisibility.SignedIn,
+                            contentVisibility.Staff,
+                        ]", [textPipe]="visibilityPipe" [form]="settingsForm"></app-radio-button-group>
                     </div>
                     <div class="text-nowrap">
                         <p>
                             Your profile is visible to...
                         </p>
-                        <app-radio-button label="Everyone" [form]="settingsForm" ctrlName="profileVisibility" id="p0" [value]='0' (click)="setProfileVisibility(0)"></app-radio-button>
-                        <app-radio-button label="Signed in users only" [form]="settingsForm" ctrlName="profileVisibility" id="p1" [value]='1' (click)="setProfileVisibility(1)"></app-radio-button>
-                        <app-radio-button label="Just you and staff" [form]="settingsForm" ctrlName="profileVisibility" id="p2" [value]='2' (click)="setProfileVisibility(2)"></app-radio-button>
+                        <app-radio-button-group ctrlName="profileVisibility" [buttonValues]="[
+                            contentVisibility.Everyone,
+                            contentVisibility.SignedIn,
+                            contentVisibility.Staff,
+                        ]", [textPipe]="visibilityPipe" [form]="settingsForm"></app-radio-button-group>
                     </div>
                 </div>
             </app-container>
