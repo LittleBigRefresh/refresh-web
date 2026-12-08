@@ -1,13 +1,15 @@
-import { Component, Input, TemplateRef, ViewChild, ViewContainerRef, ChangeDetectionStrategy } from "@angular/core";
+import { Component, Input, TemplateRef, ViewChild, ViewContainerRef, ChangeDetectionStrategy, ChangeDetectorRef } from "@angular/core";
 import { ButtonComponent } from "../form/button.component";
 import {faEllipsisV, faXmark} from "@fortawesome/free-solid-svg-icons";
 import { DropdownMenuComponent } from "../form/dropdown-menu.component";
+import { ClickOutside } from "../../../directives/click-outside";
 
 @Component({
     selector: 'app-fancy-header-buttons',
     imports: [
     ButtonComponent,
-    DropdownMenuComponent
+    DropdownMenuComponent,
+    ClickOutside,
 ],
     template: `
         <ng-template #moreButtonTemplate>
@@ -15,15 +17,22 @@ import { DropdownMenuComponent } from "../form/dropdown-menu.component";
                 width="w-11"
                 [icon]="showMenu ? faXmark : faEllipsisV"
                 color="bg-secondary"
-                (click)="moreButtonClick()"> 
+                (childrenClick)="moreButtonClick()"
+                ignoreClickOutside> 
             </app-button>
         </ng-template>
 
-        <app-dropdown-menu class="flex flex-row justify-end" [showMenu]="showMenu" offsets="top-9 right-0" [width]="48">
+        <div class="flex flex-row justify-end">
             <div trigger #firstButtonContainer></div>
-            <div trigger #secondButtonContainer></div>
-            <div content #navItemsContainer></div>
-        </app-dropdown-menu>
+
+            <app-dropdown-menu [showMenu]="showMenu" offsets="top-9 right-0" [width]="48"
+                (appClickOutside)="closeMenu()">
+
+                <div trigger #secondButtonContainer></div>
+
+                <div content #navItemsContainer></div>
+            </app-dropdown-menu>
+        </div>
     `,
     changeDetection: ChangeDetectionStrategy.Eager,
     styles: ``
@@ -62,7 +71,11 @@ export class FancyHeaderButtonsComponent {
         }
     }
 
-    async moreButtonClick() {
+    closeMenu() {
+        this.showMenu = false;
+    }
+
+    moreButtonClick() {
         this.showMenu = !this.showMenu;
     }
 

@@ -4,6 +4,7 @@ import {ReactiveFormsModule} from "@angular/forms";
 import { DropdownMenuComponent } from './dropdown-menu.component';
 import { ButtonComponent } from './button.component';
 import { faChevronDown, faChevronUp } from '@fortawesome/free-solid-svg-icons';
+import { ClickOutside } from '../../../directives/click-outside';
 
 @Component({
     selector: 'app-dropdown-button',
@@ -11,10 +12,12 @@ import { faChevronDown, faChevronUp } from '@fortawesome/free-solid-svg-icons';
     ReactiveFormsModule,
     DropdownMenuComponent,
     ButtonComponent,
-    NgClass
+    NgClass,
+    ClickOutside,
 ],
     template: `
-        <app-dropdown-menu [showMenu]="showDropdownMenu" offsets="top-9 -left-5" [width]="menuWidth">
+        <app-dropdown-menu [showMenu]="showDropdownMenu" offsets="top-9 -left-5" [width]="menuWidth"
+            (appClickOutside)="showDropdownMenu = false">
             <app-button trigger
                 class="flex flex-shrink justify-evenly flex-grow text-nowrap"
                 [ngClass]="'w-' + buttonWidth"
@@ -22,7 +25,7 @@ import { faChevronDown, faChevronUp } from '@fortawesome/free-solid-svg-icons';
                 [icon]="showDropdownMenu ? faChevronUp : faChevronDown"
                 [color]="buttonColor"
                 [enabled]="enabled"
-                (click)="onButtonClick()">
+                (childrenClick)="onButtonClick()">
             </app-button>
             @if (enabled) {
                 <div content>
