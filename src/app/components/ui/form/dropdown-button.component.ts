@@ -25,7 +25,7 @@ import { ClickOutside } from '../../../directives/click-outside';
                 [icon]="showDropdownMenu ? faChevronUp : faChevronDown"
                 [color]="buttonColor"
                 [enabled]="enabled"
-                (click)="onButtonClick()">
+                (childrenClick)="onButtonClick()">
             </app-button>
             @if (enabled) {
                 <div content>

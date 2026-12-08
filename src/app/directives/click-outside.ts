@@ -1,7 +1,7 @@
 import { Directive, ElementRef, inject, output } from '@angular/core';
 
 // Tells when a click lands anywhere but on the element, to close a menu (finally!!!).
-// Copied from https://gitlab.com/soundshaper/soundshapessite
+// Based on https://gitlab.com/soundshaper/soundshapessite
 @Directive({
   selector: '[appClickOutside]',
   host: { '(document:click)': 'clicked($event)' },
@@ -11,6 +11,10 @@ export class ClickOutside {
   private readonly element = inject(ElementRef<HTMLElement>);
 
   protected clicked(event: MouseEvent) {
-    if (!this.element.nativeElement.contains(event.target as Node)) this.appClickOutside.emit();
+    const clickedNode: Node = event.target as Node;
+    if (clickedNode !== undefined && !this.element.nativeElement.contains(clickedNode)) {
+      this.appClickOutside.emit();
+    }
+
   }
 }
