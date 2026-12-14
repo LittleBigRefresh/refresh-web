@@ -17,7 +17,7 @@ import {NavbarItemComponent} from "../navbar-item.component";
       <fa-icon [icon]="category.icon"></fa-icon>
       <span>{{category.name}}</span>
     </div>
-    <div class="flex flex-col gap-y-1 pt-2">
+    <div class="flex flex-col gap-y-1.5 pt-2">
       @for (item of category.items; track item.route) {
         <app-navbar-item [icon]="item.icon" [title]="item.name" [href]="item.route" iconClass="w-4 text-[1.1rem]" labelClass="text-md"></app-navbar-item>
       }
