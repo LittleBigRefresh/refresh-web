@@ -135,6 +135,21 @@ export class UserPhotoListingComponent {
             }
         });
     }
+      
+    removePhoto(id: number) {
+        // Remove from current list by creating a new list, and then only copying the items
+        // whose ID doesn't match the deleted one.
+        let newCurrentList: Photo[] = [];
+
+        for (let photo of this.currentList.data) {
+        if (photo.photoId !== id) newCurrentList.push(photo);
+        }
+
+        this.currentList.data = newCurrentList;
+        this.currentList.listInfo.totalItems--;
+        this.currentList.listInfo.nextPageIndex--;
+        this.cd.detectChanges();
+    }
 
     protected readonly photoCategoryRoutes = PhotoCategoryRoute;
 }

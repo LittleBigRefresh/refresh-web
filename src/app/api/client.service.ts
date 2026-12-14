@@ -247,6 +247,14 @@ export class ClientService extends ApiImplementation {
     return this.http.post<Response>(`/users/uuid/${uuid}/unheart`, null);
   }
 
+  deletePhotoAsPublisher(id: number) {
+    return this.http.delete<Response>(`/photos/id/${id}`);
+  }
+
+  deletePhotoAsAdmin(id: number) {
+    return this.http.delete<Response>(`/admin/photos/id/${id}`);
+  }
+
   deleteScoreAsAdmin(uuid: string) {
     return this.http.delete<Response>(`/admin/scores/${uuid}`);
   }

@@ -36,7 +36,7 @@
             @if (isPreview) {
                 @for (photo of currentList.data; track photo.photoId) {
                     <div class="py-1.5">
-                        <app-photo [photo]="photo" [link]="true" />
+                        <app-photo [photo]="photo" [link]="true" (deleted)="removePhoto(photo.photoId)" />
                     </div>
                 }
             }
@@ -44,7 +44,7 @@
                 <app-responsive-grid>
                     @for (photo of this.currentList.data; track photo.photoId) {
                         <app-container [tight]="true">
-                            <app-photo [photo]="photo" [link]="true" />
+                            <app-photo [photo]="photo" [link]="true" (deleted)="removePhoto(photo.photoId)" />
                         </app-container>
                     }
                 </app-responsive-grid>
