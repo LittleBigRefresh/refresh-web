@@ -42,14 +42,36 @@ import { Observable } from 'rxjs';
     @if(header) {
       <div class="overflow-hidden whitespace-nowrap flex flex-row" [ngClass]="padding ? 'p-1.5' : 'pb-1.5'">
         <app-user-wrapper [user]="photo.publisher">
-          <div class="text-gentle text-sm">
-            Posted
-            <app-date [date]="photo.publishedAt"></app-date>
+          <div class="flex flex-col gap-y-1">
+            <div class="text-gentle text-sm">
+              Taken
+              <app-date [date]="photo.takenAt"></app-date>
+              <span>, posted </span>
+              <app-date [date]="photo.publishedAt"></app-date>
+            </div>
 
-            @if (photo.level) {
-              <span> in</span>
-              <app-level-link [level]="photo.level"></app-level-link>
-            }
+            <div class="text-gentle text-sm">
+               in
+
+              @if (photo.level) {
+                <app-level-link [level]="photo.level"></app-level-link>
+              }
+              @else if (photo.levelType === "pod") {
+                <span> the pod</span>
+              }
+              @else if (photo.levelName && photo.levelName.length > 0) {
+                <span> {{photo.levelName}}</span>
+              }
+              @else if (photo.levelType === "local") {
+                <span> a moon level</span>
+              }
+              @else if (photo.levelType && photo.levelType.length > 2) {
+                <span> a '{{photo.levelType}}' level</span>
+              }
+              @else {
+                <span> an unknown level</span>
+              }
+            </div>
           </div>
 
           <ng-container toTheRightOfName>
