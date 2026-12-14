@@ -1,6 +1,6 @@
 import {Component, EventEmitter, Input, isDevMode, OnInit, ChangeDetectionStrategy, ChangeDetectorRef, Output} from '@angular/core';
 import {Photo} from "../../api/types/photos/photo";
-import { NgClass, NgOptimizedImage } from "@angular/common";
+import { NgClass, NgOptimizedImage, NgTemplateOutlet } from "@angular/common";
 import {UserLinkComponent} from "../ui/text/links/user-link.component";
 import {DateComponent} from "../ui/info/date.component";
 import {UserWrapperComponent} from "../ui/text/wrappers/user-wrapper.component";
@@ -35,10 +35,32 @@ import { Observable } from 'rxjs';
     ButtonGroupComponent,
     RouterLink,
     NgClass,
-    ConfirmationDialogComponent
+    ConfirmationDialogComponent,
+    NgTemplateOutlet
 ],
     changeDetection: ChangeDetectionStrategy.Eager,
     template: `
+    <ng-template #levelData>
+      @if (photo.level) {
+        <app-level-link [level]="photo.level"></app-level-link>
+      }
+      @else if (photo.levelType === "pod") {
+        <span> the pod</span>
+      }
+      @else if (photo.levelName && photo.levelName.length > 0) {
+        <span> {{photo.levelName}}</span>
+      }
+      @else if (photo.levelType === "local") {
+        <span> a moon level</span>
+      }
+      @else if (photo.levelType && photo.levelType.length > 2) {
+        <span> a '{{photo.levelType}}' level</span>
+      }
+      @else {
+        <span> an unknown level</span>
+      }
+    </ng-template>
+
     @if(header) {
       <div class="overflow-hidden whitespace-nowrap flex flex-row" [ngClass]="padding ? 'p-1.5' : 'pb-1.5'">
         <app-user-wrapper [user]="photo.publisher">
@@ -51,26 +73,8 @@ import { Observable } from 'rxjs';
             </div>
 
             <div class="text-gentle text-sm">
-               in
-
-              @if (photo.level) {
-                <app-level-link [level]="photo.level"></app-level-link>
-              }
-              @else if (photo.levelType === "pod") {
-                <span> the pod</span>
-              }
-              @else if (photo.levelName && photo.levelName.length > 0) {
-                <span> {{photo.levelName}}</span>
-              }
-              @else if (photo.levelType === "local") {
-                <span> a moon level</span>
-              }
-              @else if (photo.levelType && photo.levelType.length > 2) {
-                <span> a '{{photo.levelType}}' level</span>
-              }
-              @else {
-                <span> an unknown level</span>
-              }
+              in
+              <ng-container *ngTemplateOutlet="levelData"></ng-container>
             </div>
           </div>
 
@@ -112,8 +116,8 @@ import { Observable } from 'rxjs';
         <app-date [date]="photo.takenAt"></app-date>
 
         @if (!header && photo.level) {
-          <span>in</span>
-          <app-level-link [level]="photo.level"></app-level-link>
+          <span> in</span>
+          <ng-container *ngTemplateOutlet="levelData"></ng-container>
         }
       </div>
     </div>
