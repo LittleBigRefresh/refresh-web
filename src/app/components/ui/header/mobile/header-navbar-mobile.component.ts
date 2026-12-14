@@ -5,21 +5,30 @@ import {faBars, faXmark} from "@fortawesome/free-solid-svg-icons";
 import {navTree, rightNavTree} from '../navtypes';
 import {HeaderNavbarSectionMobileComponent} from "./header-navbar-section-mobile.component";
 import {DividerComponent} from "../../divider.component";
+import { ClickOutside } from '../../../../directives/click-outside';
+import { DropdownMenuComponent } from '../../form/dropdown-menu.component';
+import { ClickInside } from '../../../../directives/click-inside';
 
 @Component({
     selector: 'app-header-navbar-mobile',
     imports: [
     FaIconComponent,
     HeaderNavbarSectionMobileComponent,
-    DividerComponent
+    DividerComponent,
+    ClickOutside,
+    DropdownMenuComponent,
+    ClickInside
 ],
     changeDetection: ChangeDetectionStrategy.Eager,
     template: `
-    <fa-icon [icon]="show ? faXmark : faBars" class="text-3xl" (click)="toggleModal()"></fa-icon>
-    
-    @defer (when show) { @if (show) {
-      <div class="backdrop-brightness-50 absolute left-0 top-[60px] z-1001 w-full">
-        <div class="bg-header-background h-[100vh] w-64 font-normal px-5 py-2.5 flex flex-col gap-y-4">
+    <app-dropdown-menu [width]="64" [showMenu]="show" offsets="left-0 top-12"
+      (appClickOutside)="show = false">
+      <ng-container trigger>
+        <fa-icon [icon]="show ? faXmark : faBars" class="text-3xl" (appClickInside)="toggleModal()" />
+      </ng-container>
+
+      <ng-container content>
+        <div class="bg-header-background h-max w-full font-normal pl-2 pr-5 py-2.5 flex flex-col gap-y-4">
           @for(category of navTree; track category.name) {
             <app-header-navbar-section-mobile [category]="category"></app-header-navbar-section-mobile>
           }
@@ -28,8 +37,8 @@ import {DividerComponent} from "../../divider.component";
             <app-header-navbar-section-mobile [category]="category"></app-header-navbar-section-mobile>
           }
         </div>
-      </div>
-    }}
+      </ng-container>
+    </app-dropdown-menu>
   `
 })
 export class HeaderNavbarMobileComponent {

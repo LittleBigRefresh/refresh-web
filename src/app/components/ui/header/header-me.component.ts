@@ -7,6 +7,8 @@ import {NavbarItemComponent} from "./navbar-item.component";
 
 import {FaIconComponent} from "@fortawesome/angular-fontawesome";
 import {HeaderMeMenuComponent} from "./header-me-menu.component";
+import { DropdownMenuComponent } from '../form/dropdown-menu.component';
+import { ClickOutside } from '../../../directives/click-outside';
 
 @Component({
     selector: 'app-header-me',
@@ -15,21 +17,29 @@ import {HeaderMeMenuComponent} from "./header-me-menu.component";
     AsyncPipe,
     NavbarItemComponent,
     FaIconComponent,
-    HeaderMeMenuComponent
+    HeaderMeMenuComponent,
+    DropdownMenuComponent,
+    ClickOutside
 ],
     template: `
     @if ((auth.user | async); as user) {
       <div class="relative">
-        <div (click)="toggleMenu()">
-          <app-user-avatar [user]="user" [size]="44"></app-user-avatar>
-          @if(arrow) {
-            <fa-icon [icon]="faCaretDown" class="ml-2.5"></fa-icon>
-          }
-        </div>
+        
+        <app-dropdown-menu [width]="72" [showMenu]="showMenu" offsets="right-0 top-12"
+          (appClickOutside)="showMenu = false">
+          <ng-container trigger>
+            <div (click)="toggleMenu()">
+              <app-user-avatar [user]="user" [size]="44"></app-user-avatar>
+              @if(arrow) {
+                <fa-icon [icon]="faCaretDown" class="ml-2.5"></fa-icon>
+              }
+            </div>
+          </ng-container>
 
-        @if(showMenu) {
-          <app-header-me-menu [user]="user"></app-header-me-menu>
-        }
+          <ng-container content>
+            <app-header-me-menu [user]="user"></app-header-me-menu>
+          </ng-container>
+        </app-dropdown-menu>
       </div>
     } @else {
       <app-navbar-item href="/login" [icon]=faSignInAlt></app-navbar-item>
