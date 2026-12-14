@@ -27,12 +27,12 @@ import {PhotoComponent} from "../../components/items/photo.component";
 export class PhotoListingComponent implements Scrollable {
   protected photos: Photo[] = [];
 
+  isLoading: boolean = false;
+  listInfo: RefreshApiListInfo = defaultListInfo;
+
   constructor(private client: ClientService, protected cd: ChangeDetectorRef) {
 
   }
-
-  isLoading: boolean = false;
-  listInfo: RefreshApiListInfo = defaultListInfo;
 
   loadData(): void {
     this.isLoading = true;
@@ -43,5 +43,20 @@ export class PhotoListingComponent implements Scrollable {
       this.listInfo = list.listInfo;
       this.cd.detectChanges();
     });
+  }
+      
+  removePhoto(id: number) {
+    // Remove from current list by creating a new list, and then only copying the items
+    // whose ID doesn't match the deleted one.
+    let newCurrentList: Photo[] = [];
+
+    for (let photo of this.photos) {
+      if (photo.photoId !== id) newCurrentList.push(photo);
+    }
+
+    this.photos = newCurrentList;
+    this.listInfo.totalItems--;
+    this.listInfo.nextPageIndex--;
+    this.cd.detectChanges();
   }
 }
