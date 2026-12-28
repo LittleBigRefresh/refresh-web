@@ -12,7 +12,7 @@ import { NgClass } from "@angular/common";
     template: `
         <div class="flex flex-row content-center space-x-1 group relative">
             <ng-content select="[trigger]"></ng-content>
-            <div class="absolute z-1 flex flex-col gap-y-1.5 px-5 py-2.5 bg-header-background
+            <div class="absolute z-10 flex flex-col gap-y-1.5 px-5 py-2.5 bg-header-background
                 border-backdrop border-solid"
                 [ngClass]="(showMenu ? '' : 'hidden ') + offsets + ' w-' + width + ' ' + borders">
                 <ng-content select="[content]"></ng-content>
