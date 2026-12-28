@@ -21,8 +21,8 @@ import { ClickInside } from '../../../../directives/click-inside';
 ],
     changeDetection: ChangeDetectionStrategy.Eager,
     template: `
-    <app-dropdown-menu [width]="64" [showMenu]="show" offsets="left-0 top-12"
-      (appClickOutside)="show = false">
+    <app-dropdown-menu [width]="64" [showMenu]="show" offsets="-left-5 top-12"
+      (appClickOutside)="show = false" borders="border-r-4 h-[100vh]">
       <ng-container trigger>
         <fa-icon [icon]="show ? faXmark : faBars" class="text-3xl" (appClickInside)="toggleModal()" />
       </ng-container>
