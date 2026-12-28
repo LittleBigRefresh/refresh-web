@@ -9,7 +9,7 @@ import { PageTitleComponent } from "../../../components/ui/text/page-title.compo
 import { TwoPaneLayoutComponent } from "../../../components/ui/layouts/two-pane-layout.component";
 import { ContainerComponent } from "../../../components/ui/container.component";
 import { FormControl, FormGroup } from "@angular/forms";
-import { faFloppyDisk, faPencil } from "@fortawesome/free-solid-svg-icons";
+import { faDesktop, faEnvelope, faFloppyDisk, faGamepad, faKey, faPencil } from "@fortawesome/free-solid-svg-icons";
 import { PaneTitleComponent } from "../../../components/ui/text/pane-title.component";
 import { DividerComponent } from "../../../components/ui/divider.component";
 import { sha1Async } from "../../../helpers/crypto";
@@ -25,6 +25,7 @@ import { RadioButtonGroupComponent } from "../../../components/ui/form/radio-but
 import { ContentVisibility } from "../../../api/types/content-visibility";
 import { RouterLinkComponent } from "../../../components/ui/text/links/router-link.component";
 import { ContentVisibilityPipe } from "../../../pipes/content-visibility.pipe";
+import { TextboxComponent } from "../../../components/ui/form/textbox.component";
 
 @Component({
     selector: 'app-user-authentication-settings',
@@ -41,7 +42,8 @@ import { ContentVisibilityPipe } from "../../../pipes/content-visibility.pipe";
     ButtonComponent,
     CheckboxComponent,
     RadioButtonGroupComponent,
-    RouterLinkComponent
+    RouterLinkComponent,
+    TextboxComponent
 ],
     providers: [
         ContentVisibilityPipe
@@ -51,7 +53,7 @@ import { ContentVisibilityPipe } from "../../../pipes/content-visibility.pipe";
     styles: ``
 })
 
-export class UserProfileSettingsComponent {
+export class UserAuthenticationSettingsComponent {
     ownUser: ExtendedUser | undefined | null;
     form = new FormGroup({
         allowPsnAuth: new FormControl(),
@@ -163,5 +165,9 @@ export class UserProfileSettingsComponent {
 
     protected readonly faPencil = faPencil;
     protected readonly faFloppyDisk = faFloppyDisk;
+    protected readonly faGamepad = faGamepad;
+    protected readonly faDesktop = faDesktop;
+    protected readonly faKey = faKey;
+    protected readonly faEnvelope = faEnvelope;
     protected readonly contentVisibility = ContentVisibility;
 }
