@@ -53,6 +53,9 @@ import { Observable } from 'rxjs';
       @else if (photo.levelType === "local") {
         <span> a moon level</span>
       }
+      @else if (photo.levelType === "developer") {
+        <span> a story level</span>
+      }
       @else if (photo.levelType && photo.levelType.length > 2) {
         <span> a '{{photo.levelType}}' level</span>
       }
