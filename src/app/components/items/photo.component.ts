@@ -109,18 +109,8 @@ import { Observable } from 'rxjs';
             }
           </div>
         }
-        @else if(photo.subjects.length == 1) {
+        @else if(photo.subjects.length === 1) {
           <span>with themselves</span>
-        }
-      </div>
-    
-      <div class="text-gentle italic whitespace-nowrap">
-        <span>Taken </span>
-        <app-date [date]="photo.takenAt"></app-date>
-
-        @if (!header && photo.level) {
-          <span> in</span>
-          <ng-container *ngTemplateOutlet="levelData"></ng-container>
         }
       </div>
     </div>
@@ -176,7 +166,9 @@ export class PhotoComponent implements OnInit {
       }
     });
     
-    this.subjectsWithoutAuthor = this.photo.subjects.filter(s => s.user?.userId != this.photo.publisher.userId);
+    // For some reason, photo responses are sometimes missing user objects even though the user under the display name
+    // has already existed when the photo was uploaded; this should ideally get fixed in Refresh, but take care of this case here as well
+    this.subjectsWithoutAuthor = this.photo.subjects.filter(s => s.user?.userId != this.photo.publisher.userId && s.displayName !== this.photo.publisher.username);
     this.cd.detectChanges();
   }
 
