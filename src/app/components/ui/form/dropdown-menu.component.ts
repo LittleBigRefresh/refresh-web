@@ -13,9 +13,8 @@ import { NgClass } from "@angular/common";
         <div class="flex flex-row content-center space-x-1 group relative">
             <ng-content select="[trigger]"></ng-content>
             <div class="absolute z-1 flex flex-col gap-y-1.5 px-5 py-2.5 bg-header-background
-                 border-backdrop border-solid"
-                [ngClass]="(showMenu ? '' : 'hidden ') + offsets + ' w-' + width + ' '
-                    + (noBorderOnTop ? 'border-x-4 border-b-4 rounded-b' : 'border-4 rounded')">
+                border-backdrop border-solid"
+                [ngClass]="(showMenu ? '' : 'hidden ') + offsets + ' w-' + width + ' ' + borders">
                 <ng-content select="[content]"></ng-content>
             </div>
         </div>
@@ -25,7 +24,8 @@ import { NgClass } from "@angular/common";
     providedIn: 'root'
 })
 export class DropdownMenuComponent {
-  @Input() offsets: string = ""
+  @Input() offsets: string = "";
+  @Input() borders: string = "border-4 rounded";
   @Input({required: true}) width: number = 0;
 
   @Input() showMenu: boolean = false;
