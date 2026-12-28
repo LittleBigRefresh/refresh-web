@@ -25,7 +25,7 @@ import { ClickOutside } from '../../../directives/click-outside';
     @if ((auth.user | async); as user) {
       <div class="relative">
         
-        <app-dropdown-menu [width]="72" [showMenu]="showMenu" offsets="right-0 top-12"
+        <app-dropdown-menu [width]="72" [showMenu]="showMenu" offsets="right-0 top-13"
           (appClickOutside)="showMenu = false">
           <ng-container trigger>
             <div (click)="toggleMenu()">
