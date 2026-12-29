@@ -12,13 +12,18 @@ import {User} from "../../../../api/types/users/user";
     ],
     changeDetection: ChangeDetectionStrategy.Eager,
     template: `
-    <div class="flex gap-x-1.5">
+    <div class="flex flex-grow gap-x-1.5">
       <app-user-router-link [user]=user>
         <app-user-avatar class="ml-1" [user]=user [size]=48></app-user-avatar>
       </app-user-router-link>
       
+      
       <div class="flex flex-col">
-        <app-user-router-link [user]="user" class="font-bold">{{user.username}}</app-user-router-link>
+        <div class="flex flex-row gap-x-2 justify-start">
+          <app-user-router-link [user]="user" class="font-bold">{{user.username}}</app-user-router-link>
+          <ng-content select="[toTheRightOfName]"></ng-content>
+        </div>
+        
         <ng-content></ng-content>
       </div>
     </div>
