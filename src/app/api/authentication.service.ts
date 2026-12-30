@@ -12,6 +12,7 @@ import { AuthRefreshRequest } from "./types/auth/auth-refresh-request";
 import { RefreshApiResponse } from "./refresh-api-response";
 import { Router } from "@angular/router";
 import { ProfileUpdateRequest } from "./types/users/profile-update-request";
+import { GameAuthenticationUpdateRequest } from "./types/users/game-authentication-update-request";
 
 @Injectable({
     providedIn: 'root'
@@ -159,6 +160,42 @@ export class AuthenticationService extends ApiImplementation {
             },
             next: response => {
                 this.bannerService.success("User updated!", "Your profile data was successfully updated.");
+
+                // Update local user data
+                this.user.next(response);
+                this.tokenStorage.SetStoredUser(response);
+            }
+        })
+    }
+
+    public UpdateGameAuthSettings(data: GameAuthenticationUpdateRequest): void {
+        this.http.patch<ExtendedUser>("/users/me", data).subscribe({
+            error: error => {
+                const apiError: RefreshApiError | undefined = error.error?.error;
+                this.bannerService.warn("Failed to update your game auth settings", apiError == null ? error.message : apiError.message);
+            },
+            next: response => {
+                this.bannerService.success("Authentication Settings updated!", "Your game authentication settings were successfully updated! Happy playing!");
+
+                // Update local user data
+                this.user.next(response);
+                this.tokenStorage.SetStoredUser(response);
+            }
+        })
+    }
+
+    public UpdateEmailAddress(newEmailAddress: string): void {
+        this.http.patch<ExtendedUser>("/users/me", {emailAddress: newEmailAddress}).subscribe({
+            error: error => {
+                const apiError: RefreshApiError | undefined = error.error?.error;
+                this.bannerService.warn("Failed to update your account", apiError == null ? error.message : apiError.message);
+            },
+            next: response => {
+                const message: string = response.emailAddressVerified
+                    ? "Your email address was successfully updated, and you don't need to verify it, as it seems to already be verified!"
+                    : "Your email address was successfully updated, but now you need to verify it, otherwise you may not upload any UGC! Check your inbox, otherwise use the Resend button below!";
+
+                this.bannerService.success("Email address updated!", message);
 
                 // Update local user data
                 this.user.next(response);
