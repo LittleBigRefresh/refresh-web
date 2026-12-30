@@ -294,15 +294,17 @@ export class ClientService extends ApiImplementation {
     return this.http.get<ListWithData<UserIpApprovedResponse>>(`/verifiedIps?skip=0&count=10`);
   }
 
+  // Below 3 endpoints expect the request body to only be the IP address value, not in a JSON object
+
   removeApprovedGameIpAddress(ipAddress: string) {
     return this.http.delete<Response>(`/removeVerifiedIp`, {body: ipAddress});
   }
 
   denyUnverifiedGameIpAddress(ipAddress: string) {
-    return this.http.put<Response>(`/verificationRequests/deny`, {body: ipAddress});
+    return this.http.put<Response>(`/verificationRequests/deny`, ipAddress);
   }
 
   approveUnverifiedGameIpAddress(ipAddress: string) {
-    return this.http.put<Response>(`/verificationRequests/approve`, {body: ipAddress});
+    return this.http.put<Response>(`/verificationRequests/approve`, ipAddress);
   }
 }
