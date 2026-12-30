@@ -1,0 +1,57 @@
+<app-page-title />
+
+@if (ownUser) {
+    <div class="text-center flex flex-col items-center">
+        <div class="w-128 bg-form-background rounded-md pl-10 pr-10 pt-5 pb-5">
+            <p class="text-3xl">Woah, are you sure about that?</p>
+            <div class="h-5"></div>
+
+            <p>You are about to <b>PERMANENTLY</b> erase your account.</p>
+            <p class="font-bold text-emphasized-primary">This action CANNOT BE UNDONE.</p>
+
+            <br>
+
+            <p>'Permanent' means that <b>YOUR USERNAME CANNOT BE RECLAIMED!</b> You won't be able to re-register with username '{{ownUser.username}}', UNLESS YOU ASK AN ADMIN FOR HELP!</p>
+            <p>Currently, your account will be treated as permanently banned after that, with the added effect of MOST of your things being reset or deleted from the server!</p>
+
+            <br>
+
+            <p class="text-2xl text-emphasized-primary">OTHER CONSEQUENCES:</p>
+            <ul class="list-disc list-inside">
+                <li></li>
+                <li>Your photos, recent activity events, playlists, and similar UGC content will be deleted from the server!</li>
+                <li>Photos and scores uploaded by other users referencing you may have your participance removed from them!</li>
+                <li>Most stored information about you will be destroyed</li>
+                <li>You will no longer be able to export your data (currently not implemented though, but will be in the future)</li>
+            </ul>
+
+            <br>
+            <p class="font-bold text-emphasized-primary">Are you absolutely sure you want to proceed?</p>
+            <br>
+
+            <p class="text-2xl">Alternate options:</p>
+            <p>We will respect your decision if you truly want to delete your account, but here are some alternate options for certain cases:</p>
+            <ul class="list-disc list-inside">
+                <li><b>If you want your username to be changed:</b> Please ask an admin via Email or Discord to change your account name (see footer or instance info page for contact details)</li>
+                <li><b>If you're not receiving a verification or password reset email:</b> Retry, or check your spam folder, otherwise ask an admin for help</li>
+                <li><b>Other similar issues:</b> Just ask an admin for help</li>
+            </ul>
+
+            <app-divider />
+            
+            <app-textbox label="Enter your password to delete your account" [form]="form" placeholder="Your password" ctrlName="password" [icon]="faKey" />
+            <br>
+
+            <app-button class="min-w-full" color="bg-red" [icon]="faSkull" text="Yes, I want to *PERMANENTLY* DELETE MY ACCOUNT." (click)="deleteAccount()"></app-button>
+            <div class="my-2.5"></div>
+            <app-button class="min-w-full" color="bg-primary" [icon]="faSignOutAlt" text="Shit, get me out of here!" onClick="window.history.back()"></app-button>
+
+            <!--<divider class="w-full"></divider>-->
+            <!--<p class="pb-2 font-bold">Consider downloading your account's data first.</p>-->
+            <!--<secondary-button text="Export my Data" routerLink="/settings/export"></secondary-button>-->
+        </div>
+    </div>
+}
+@else {
+    <p class="text-2xl">You must be signed in to delete your account.</p>
+}
