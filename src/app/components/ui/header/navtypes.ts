@@ -13,7 +13,8 @@ import {
     faThList,
     faTools,
     faTrophy,
-    faUser
+    faUser,
+    faCertificate
 } from "@fortawesome/free-solid-svg-icons";
 
 export interface NavCategory {
@@ -49,6 +50,11 @@ export const navTree: NavCategory[] = [
                 name: "Lucky Dip",
                 icon: faRandom,
                 route: "/levels/random"
+            },
+            {
+                name: "Play Hash",
+                icon: faCertificate,
+                route: "/playhash"
             },
         ]
     },

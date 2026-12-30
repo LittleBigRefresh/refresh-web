@@ -149,7 +149,7 @@ export class FancyHeaderLevelButtonsComponent {
 
     async playNowButtonClick() {
         this.client.setLevelAsOverride(this.level.levelId).subscribe(_ => {
-            this.bannerService.success("Check your game!", "In LBP, head to 'Lucky Dip' (or any category) and '" + this.level.title + "' will show up!");
+            this.bannerService.success("Check your game!", "In LBP, head to any category (e.g. Lucky Dip) and '" + this.level.title + "' will show up! If you're on LBP3, you'll have to load someone's earth instead!");
         });
     }
     
