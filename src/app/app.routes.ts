@@ -112,8 +112,8 @@ export const routes: Routes = [
     },
     {
         path: 'settings/delete',
-        loadComponent: () => import('./pages/user-settings/authentication/user-authentication-settings.component').then(x => x.UserAuthenticationSettingsComponent),
-        data: {title: "Account Settings"},
+        loadComponent: () => import('./pages/user-settings/deletion/user-deletion.component').then(x => x.UserDeletionComponent),
+        data: {title: "Account Deletion"},
     },
     {
         path: 'u/:uuid/settings',

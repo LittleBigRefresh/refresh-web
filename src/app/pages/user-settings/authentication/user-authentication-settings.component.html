@@ -195,6 +195,20 @@
                     <app-button text="Refresh list" [icon]="faRefresh" color="bg-primary" [enabled]="!loadingApprovedIpAddresses" (click)="getApprovedIpAddresses()" />
                 </div>
             </app-container>
+
+            <app-container>
+                <app-pane-title>
+                    <p>
+                        Other Things
+                    </p>
+                </app-pane-title>
+
+                <app-divider />
+
+                <div class="flex flex-col gap-y-2">
+                    <app-button text="Permanently Delete My Account" [icon]="faSkull" color="bg-red" (click)="goToAccountDeletionPage()" />
+                </div>
+            </app-container>
         </app-two-pane-layout>
 
         <app-router-link class="mt-4" routerLink="/settings/profile">Not what you were looking for? Check out the Profile Settings page!</app-router-link>

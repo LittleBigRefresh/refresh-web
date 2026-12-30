@@ -1,13 +1,13 @@
 import { Component, ChangeDetectionStrategy, ChangeDetectorRef } from "@angular/core";
 import { ExtendedUser } from "../../../api/types/users/extended-user";
 import { AuthenticationService } from "../../../api/authentication.service";
-import { LayoutService } from "../../../services/layout.service";
+import { Router } from "@angular/router";
 import { ClientService } from "../../../api/client.service";
 import { PageTitleComponent } from "../../../components/ui/text/page-title.component";
 import { TwoPaneLayoutComponent } from "../../../components/ui/layouts/two-pane-layout.component";
 import { ContainerComponent } from "../../../components/ui/container.component";
 import { FormControl, FormGroup } from "@angular/forms";
-import { faCancel, faCheck, faCross, faDesktop, faEnvelope, faFloppyDisk, faGamepad, faKey, faPencil, faRefresh, faSignOutAlt, faTrash, faXmark } from "@fortawesome/free-solid-svg-icons";
+import { faCancel, faCheck, faDesktop, faEnvelope, faFloppyDisk, faGamepad, faKey, faPencil, faRefresh, faSignOutAlt, faSkull, faTrash, faXmark } from "@fortawesome/free-solid-svg-icons";
 import { PaneTitleComponent } from "../../../components/ui/text/pane-title.component";
 import { DividerComponent } from "../../../components/ui/divider.component";
 import { ButtonComponent } from "../../../components/ui/form/button.component";
@@ -16,7 +16,6 @@ import { RefreshApiError } from "../../../api/refresh-api-error";
 import { CheckboxComponent } from "../../../components/ui/form/checkbox.component";
 import { ContentVisibility } from "../../../api/types/content-visibility";
 import { RouterLinkComponent } from "../../../components/ui/text/links/router-link.component";
-import { ContentVisibilityPipe } from "../../../pipes/content-visibility.pipe";
 import { TextboxComponent } from "../../../components/ui/form/textbox.component";
 import { ConfirmationDialogComponent } from "../../../components/ui/confirmation-dialog.component";
 import { GameAuthenticationUpdateRequest } from "../../../api/types/users/game-authentication-update-request";
@@ -41,9 +40,6 @@ import { DateComponent } from "../../../components/ui/info/date.component";
     DarkContainerComponent,
     DateComponent
 ],
-    providers: [
-        ContentVisibilityPipe
-    ],
     templateUrl: './user-authentication-settings.component.html',
     changeDetection: ChangeDetectionStrategy.Eager,
     styles: ``
@@ -72,8 +68,8 @@ export class UserAuthenticationSettingsComponent {
 
     initialized: boolean = false;
 
-    constructor(private client: ClientService, private auth: AuthenticationService, protected layout: LayoutService, 
-        private bannerService: BannerService, protected cd: ChangeDetectorRef, protected visibilityPipe: ContentVisibilityPipe) 
+    constructor(private client: ClientService, private auth: AuthenticationService,
+        private bannerService: BannerService, protected cd: ChangeDetectorRef, protected router: Router) 
     {
 
     }
@@ -310,6 +306,10 @@ export class UserAuthenticationSettingsComponent {
         this.showPasswordResetDialog = visibility;
     }
 
+    protected goToAccountDeletionPage() {
+        this.router.navigate(['/settings/delete']);
+    }
+
     // TODO prompts for removing/denying/approving IP addresses
 
     protected readonly faPencil = faPencil;
@@ -324,5 +324,6 @@ export class UserAuthenticationSettingsComponent {
     protected readonly faTrash = faTrash;
     protected readonly faXmark = faXmark;
     protected readonly faCheck = faCheck;
+    protected readonly faSkull = faSkull;
     protected readonly contentVisibility = ContentVisibility;
 }
