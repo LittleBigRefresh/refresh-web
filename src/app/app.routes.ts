@@ -131,6 +131,11 @@ export const routes: Routes = [
         data: {title: "Contests"},
     },
     {
+        path: 'playhash',
+        loadComponent: () => import('./pages/playhash/playhash.component').then(x => x.PlayHashComponent),
+        data: {title: "Play Level By Hash"}
+    },
+    {
         path: 'instance',
         loadComponent: () => import('./pages/instance-info/instance-info.component').then(x => x.InstanceInfoComponent),
         data: {title: "About Us"},

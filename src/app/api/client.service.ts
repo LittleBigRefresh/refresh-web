@@ -182,6 +182,10 @@ export class ClientService extends ApiImplementation {
     return this.http.post<Response>(`/levels/id/${id}/setAsOverride`, null);
   }
 
+  setLevelHashAsOverride(rootHash: string) {
+    return this.http.post<Response>(`/levels/hash/${rootHash}/setAsOverride`, null);
+  }
+
   teamPickLevel(id: number) {
     return this.http.post<Response>(`/admin/levels/id/${id}/teamPick`, null);
   }
