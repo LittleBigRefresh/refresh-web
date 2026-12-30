@@ -1,0 +1,31 @@
+@if (!ownUser) {
+  <app-page-title />
+  <p>You must be signed in to view your notifications!</p>
+}
+@else {
+  <app-container-header>
+    <app-page-title />
+    <p>This shows your server-side notifications which either weren't sent to you in-game yet, or which you haven't manually removed via the website yet.</p>
+    @if (refreshNotifications.listInfo.totalItems > 0) {
+      <br>
+      <p>You have {{ refreshNotifications.listInfo.totalItems }} notifications in total:</p>
+    }
+  </app-container-header>
+
+  @if (refreshNotifications.data.length > 0) {
+    <div class="flex flex-col gap-y-4">
+      @for (refreshNotif of refreshNotifications.data; track refreshNotif.notificationId) {
+        <app-refresh-notification [notification]="refreshNotif" (removed)="removeRefreshNotification(refreshNotif.notificationId)" />
+      }
+    </div>
+    
+  }
+  @else if (refreshNotifications.listInfo.totalItems === 0) {
+    <p>No notifications currently! You're all caught up!</p>
+  }
+  @else {
+    <p>Downloading server-side notifications...</p>
+  }
+
+  <app-infinite-scroller [isLoading]="this.isLoading" [listInfo]="this.refreshNotifications.listInfo" (loadData)="loadData()" />
+}

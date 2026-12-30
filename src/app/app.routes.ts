@@ -131,6 +131,11 @@ export const routes: Routes = [
         data: {title: "Contests"},
     },
     {
+        path: 'notifications',
+        loadComponent: () => import('./pages/notification-listing/notification-listing.component').then(x => x.NotificationListingComponent),
+        data: {title: "Notifications"},
+    },
+    {
         path: 'instance',
         loadComponent: () => import('./pages/instance-info/instance-info.component').then(x => x.InstanceInfoComponent),
         data: {title: "About Us"},
