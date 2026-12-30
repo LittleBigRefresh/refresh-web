@@ -142,7 +142,7 @@
                         }
                     </app-dark-container>
 
-                    <app-button text="Refresh list" [icon]="faRefresh" color="bg-secondary" [enabled]="ownUser.allowIpAuthentication" />
+                    <app-button text="Refresh list" [icon]="faRefresh" color="bg-primary" [enabled]="!loadingUnverifiedIpAddresses" (click)="getUnverifiedIpAddresses()" />
                 </div>
             </app-container>
 
@@ -192,7 +192,7 @@
                         }
                     </app-dark-container>
 
-                    <app-button text="Refresh list" [icon]="faRefresh" color="bg-secondary" [enabled]="ownUser.allowIpAuthentication" />
+                    <app-button text="Refresh list" [icon]="faRefresh" color="bg-primary" [enabled]="!loadingApprovedIpAddresses" (click)="getApprovedIpAddresses()" />
                 </div>
             </app-container>
         </app-two-pane-layout>

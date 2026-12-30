@@ -70,12 +70,12 @@ export class UserAuthenticationSettingsComponent {
     approvedIpFetchErrorMessage: string | undefined;
     unverifiedIpFetchErrorMessage: string | undefined;
 
-    protected isMobile: boolean = false;
+    initialized: boolean = false;
 
     constructor(private client: ClientService, private auth: AuthenticationService, protected layout: LayoutService, 
         private bannerService: BannerService, protected cd: ChangeDetectorRef, protected visibilityPipe: ContentVisibilityPipe) 
     {
-        this.layout.isMobile.subscribe(v => this.isMobile = v);
+
     }
 
     ngOnInit() {
@@ -91,6 +91,12 @@ export class UserAuthenticationSettingsComponent {
                     this.wasEmailAddressEdited = value !== this.ownUser!.emailAddress;
                     this.cd.detectChanges();
                 });
+
+                if (!this.initialized) {
+                    this.getUnverifiedIpAddresses();
+                    this.getApprovedIpAddresses();
+                    this.initialized = true;
+                }
             }
         });
     }
@@ -143,6 +149,7 @@ export class UserAuthenticationSettingsComponent {
 
     getUnverifiedIpAddresses() {
         if (!this.ownUser) return;
+        this.loadingUnverifiedIpAddresses = true;
 
         this.client.getUnverifiedGameIpAddresses().subscribe({
             error: error => {
@@ -153,6 +160,7 @@ export class UserAuthenticationSettingsComponent {
             next: data => {
                 this.unverifiedIpFetchErrorMessage = undefined;
                 this.unverifiedIpAddresses = data.data;
+                this.loadingUnverifiedIpAddresses = false;
                 this.cd.detectChanges();
             }
         });
@@ -160,6 +168,7 @@ export class UserAuthenticationSettingsComponent {
 
     getApprovedIpAddresses() {
         if (!this.ownUser) return;
+        this.loadingApprovedIpAddresses = true;
 
         this.client.getApprovedGameIpAddresses().subscribe({
             error: error => {
@@ -170,6 +179,7 @@ export class UserAuthenticationSettingsComponent {
             next: data => {
                 this.approvedIpFetchErrorMessage = undefined;
                 this.approvedIpAddresses = data.data;
+                this.loadingApprovedIpAddresses = false;
                 this.cd.detectChanges();
             }
         });
