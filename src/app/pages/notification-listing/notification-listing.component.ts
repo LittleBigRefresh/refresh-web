@@ -7,6 +7,8 @@ import { RefreshNotification } from '../../api/types/notifications/notification'
 import { ListWithData } from '../../api/list-with-data';
 import { RefreshNotificationComponent } from '../../components/ui/notifications/refresh-notification.component';
 import { ContainerHeaderComponent } from '../../components/ui/container-header.component';
+import { ExtendedUser } from '../../api/types/users/extended-user';
+import { AuthenticationService } from '../../api/authentication.service';
 
 @Component({
     selector: 'app-notification-listing',
@@ -27,9 +29,15 @@ export class NotificationListingComponent {
   };
 
   isLoading: boolean = false;
+  ownUser: ExtendedUser | undefined;
 
-  constructor(private client: ClientService, protected cd: ChangeDetectorRef) {
-
+  constructor(private client: ClientService, protected cd: ChangeDetectorRef, private auth: AuthenticationService) {
+    auth.user.subscribe(user => {
+      if (user) {
+        this.ownUser = user;
+        this.cd.detectChanges();
+      }
+    })
   }
 
   loadData(): void {
