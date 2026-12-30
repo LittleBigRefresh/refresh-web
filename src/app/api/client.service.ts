@@ -26,6 +26,7 @@ import { PlanetInfo } from './types/users/planet-info';
 import { Announcement } from './types/announcement';
 import { LevelCategoryRoute } from './types/levels/level-category-route';
 import { PhotoCategoryRoute } from './types/photos/photo-category-route';
+import { RefreshNotification } from './types/notifications/notification';
 
 export const defaultPageSize: number = 40;
 
@@ -289,5 +290,13 @@ export class ClientService extends ApiImplementation {
 
   deleteAnnouncementByUuid(uuid: string) {
     return this.http.delete<Response>(`/admin/announcements/${uuid}`);
+  }
+
+  getNotifications(skip: number, count: number = defaultPageSize, params: Params | null = null) {
+    return this.http.get<ListWithData<RefreshNotification>>(`/notifications`, {params: this.setPageQuery(params, skip, count)});
+  }
+
+  deleteNotificationByUuid(uuid: string) {
+    return this.http.delete<Response>(`/notifications/${uuid}`);
   }
 }
