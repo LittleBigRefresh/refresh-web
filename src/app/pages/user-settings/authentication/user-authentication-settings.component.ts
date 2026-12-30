@@ -7,7 +7,7 @@ import { PageTitleComponent } from "../../../components/ui/text/page-title.compo
 import { TwoPaneLayoutComponent } from "../../../components/ui/layouts/two-pane-layout.component";
 import { ContainerComponent } from "../../../components/ui/container.component";
 import { FormControl, FormGroup } from "@angular/forms";
-import { faCancel, faCheck, faDesktop, faEnvelope, faFloppyDisk, faGamepad, faKey, faPencil, faRefresh, faSignOutAlt, faSkull, faTrash, faXmark } from "@fortawesome/free-solid-svg-icons";
+import { faCancel, faDesktop, faEnvelope, faFloppyDisk, faGamepad, faKey, faPencil, faRefresh, faSignOutAlt, faSkull } from "@fortawesome/free-solid-svg-icons";
 import { PaneTitleComponent } from "../../../components/ui/text/pane-title.component";
 import { DividerComponent } from "../../../components/ui/divider.component";
 import { ButtonComponent } from "../../../components/ui/form/button.component";
@@ -22,7 +22,8 @@ import { GameAuthenticationUpdateRequest } from "../../../api/types/users/game-a
 import { UserIpApprovedResponse } from "../../../api/types/users/user-ip-approved-response";
 import { UserIpUnverifiedResponse } from "../../../api/types/users/user-ip-unverified-response";
 import { DarkContainerComponent } from "../../../components/ui/dark-container.component";
-import { DateComponent } from "../../../components/ui/info/date.component";
+import { IpApprovedComponent } from "../../../components/items/ip-approved.component";
+import { IpUnverifiedComponent } from "../../../components/items/ip-unverified.component";
 
 @Component({
     selector: 'app-user-authentication-settings',
@@ -38,7 +39,8 @@ import { DateComponent } from "../../../components/ui/info/date.component";
     TextboxComponent,
     ConfirmationDialogComponent,
     DarkContainerComponent,
-    DateComponent
+    IpApprovedComponent,
+    IpUnverifiedComponent,
 ],
     templateUrl: './user-authentication-settings.component.html',
     changeDetection: ChangeDetectionStrategy.Eager,
@@ -181,61 +183,15 @@ export class UserAuthenticationSettingsComponent {
         });
     }
 
-    approveIpAddress(ipAddress: string) {
-        if (!this.ownUser) return;
+    moveIpAddressFromUnverifiedToApproved(ipAddress: string) {
+        this.removeIpAddressFromUnverified(ipAddress);
 
-        this.client.approveUnverifiedGameIpAddress(ipAddress).subscribe({
-            error: error => {
-                const apiError: RefreshApiError | undefined = error.error?.error;
-                this.bannerService.error("Failed to approve unverified IP address '" + ipAddress + "'!", apiError == null ? error.message : apiError.message);
-            },
-            next: _ => {
-                this.bannerService.success("IP address '" + ipAddress + "' was successfully approved and removed from unverified list!", "");
-
-                // Move to approved list
-                this.removeIpAddressFromUnverified(ipAddress);
-                this.approvedIpAddresses.push({
-                    ipAddress: ipAddress,
-                    verifiedAt: new Date(Date.now()),
-                })
-                this.cd.detectChanges();
-            }
-        });
+        // Reload approved list, instead of lazily adding our IP address, because the gameserver
+        // may or may not silently remove another IP address if the number of approved IPs is too long.
+        this.getApprovedIpAddresses();
     }
 
-    denyIpAddress(ipAddress: string) {
-        if (!this.ownUser) return;
-
-        this.client.denyUnverifiedGameIpAddress(ipAddress).subscribe({
-            error: error => {
-                const apiError: RefreshApiError | undefined = error.error?.error;
-                this.bannerService.error("Failed to deny unverified IP address '" + ipAddress + "'!", apiError == null ? error.message : apiError.message);
-            },
-            next: _ => {
-                this.bannerService.success("IP address '" + ipAddress + "' was successfully denied and removed from unverified list!", "");
-                this.removeIpAddressFromUnverified(ipAddress);
-                this.cd.detectChanges();
-            }
-        });
-    }
-
-    unapproveIpAddress(ipAddress: string) {
-        if (!this.ownUser) return;
-
-        this.client.removeApprovedGameIpAddress(ipAddress).subscribe({
-            error: error => {
-                const apiError: RefreshApiError | undefined = error.error?.error;
-                this.bannerService.error("Failed to remove IP address '" + ipAddress + "' from approved list!", apiError == null ? error.message : apiError.message);
-            },
-            next: _ => {
-                this.bannerService.success("IP address '" + ipAddress + "' was successfully removed from approved list!", "");
-                this.removeIpAddressFromApproved(ipAddress);
-                this.cd.detectChanges();
-            }
-        });
-    }
-
-    private removeIpAddressFromUnverified(ipAddress: string) {
+    removeIpAddressFromUnverified(ipAddress: string) {
         let newList: UserIpUnverifiedResponse[] = [];
 
         for (let response of this.unverifiedIpAddresses) {
@@ -245,7 +201,7 @@ export class UserAuthenticationSettingsComponent {
         this.unverifiedIpAddresses = newList;
     }
 
-    private removeIpAddressFromApproved(ipAddress: string) {
+    removeIpAddressFromApproved(ipAddress: string) {
         let newList: UserIpApprovedResponse[] = [];
 
         for (let response of this.approvedIpAddresses) {
@@ -310,8 +266,6 @@ export class UserAuthenticationSettingsComponent {
         this.router.navigate(['/settings/delete']);
     }
 
-    // TODO prompts for removing/denying/approving IP addresses
-
     protected readonly faPencil = faPencil;
     protected readonly faFloppyDisk = faFloppyDisk;
     protected readonly faGamepad = faGamepad;
@@ -321,9 +275,6 @@ export class UserAuthenticationSettingsComponent {
     protected readonly faCancel = faCancel;
     protected readonly faSignOutAlt = faSignOutAlt;
     protected readonly faRefresh = faRefresh;
-    protected readonly faTrash = faTrash;
-    protected readonly faXmark = faXmark;
-    protected readonly faCheck = faCheck;
     protected readonly faSkull = faSkull;
     protected readonly contentVisibility = ContentVisibility;
 }

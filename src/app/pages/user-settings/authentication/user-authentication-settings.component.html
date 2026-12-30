@@ -107,7 +107,7 @@
 
                 <div class="flex flex-col gap-y-2">
                     <div class="mb-2">
-                        <p>Here you can see all IP addresses which have tried authenticating as you in-game, while skipping PSN/RPCN/etc authentication.</p>
+                        <p>Here you can see all unapproved IP addresses which have failed to login as you in-game, while skipping PSN/RPCN/etc authentication.</p>
                         <p>Note that such IP addresses will only show here if your 'Allow login via approved IP Addresses' option above was enabled while these IP addresses were trying to login.</p>
                     </div>
 
@@ -125,18 +125,7 @@
                         @else {
                             <div class="flex flex-col gap-y-3">
                                 @for (response of unverifiedIpAddresses; track response.ipAddress) {
-                                    <app-container class="w-full">
-                                        <div class="w-full flex flex-col gap-y-2">
-                                            <p class="text-xl font-bold">{{ response.ipAddress }}</p>
-                                            <p class="text-gentle">Login attempted <app-date [date]="response.createdAt"></app-date></p>
-
-                                            <!-- TODO disable buttons while waiting -->
-                                            <div class="flex flex-row flex-wrap justify-start gap-x-2 gap-y-2">
-                                                <app-button text="Deny" [icon]="faXmark" color="bg-red" (click)="denyIpAddress(response.ipAddress)" />
-                                                <app-button text="Approve" [icon]="faCheck" color="bg-green" (click)="approveIpAddress(response.ipAddress)" />
-                                            </div>
-                                        </div>
-                                    </app-container>
+                                    <app-ip-unverified [data]="response" (onDenied)="removeIpAddressFromUnverified(response.ipAddress)" (onApproved)="moveIpAddressFromUnverifiedToApproved(response.ipAddress)" />
                                 }
                             </div>
                         }
@@ -157,7 +146,7 @@
 
                 <div class="flex flex-col gap-y-2">
                     <div class="mb-2">
-                        <p>Here you can see all IP addresses you have approved, which may log in as you in-game even if primary authentication (e.g. login via PSN, RPCN etc) fails.</p>
+                        <p>Here you can see all game IP addresses approved on your account, which may log in as you in-game even if primary authentication (e.g. login via PSN, RPCN etc) fails.</p>
 
                         @if (!ownUser.allowIpAuthentication) {
                             <p class="text-emphasized-primary">These IP addresses, although approved, may not bypass PSN/RPCN/etc login currently, because 'Allow login via approved IP Addresses' is not enabled for your account above!</p>
@@ -178,15 +167,7 @@
                         @else {
                             <div class="flex flex-col gap-y-3">
                                 @for (response of approvedIpAddresses; track response.ipAddress) {
-                                    <app-container class="w-full">
-                                        <div class="w-full flex flex-col gap-y-2">
-                                            <p class="text-xl font-bold">{{ response.ipAddress }}</p>
-                                            <p class="text-gentle">Approved <app-date [date]="response.verifiedAt"></app-date></p>
-
-                                            <!-- TODO disable button while waiting -->
-                                            <app-button text="Unapprove" [icon]="faTrash" color="bg-red" (click)="unapproveIpAddress(response.ipAddress)" />
-                                        </div>
-                                    </app-container>
+                                    <app-ip-approved [data]="response" (onUnapproved)="removeIpAddressFromApproved(response.ipAddress)" />
                                 }
                             </div>
                         }
@@ -229,4 +210,7 @@
             <app-button text="Send Reset Email!" [icon]="faEnvelope" color="bg-primary" (click)="requestPasswordResetEmail()" />
         </app-confirmation-dialog>
     }}
+}
+@else {
+    <p>You must be signed in to update your account settings!</p>
 }
