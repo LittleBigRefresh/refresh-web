@@ -165,7 +165,7 @@ export class AuthenticationService extends ApiImplementation {
                 this.user.next(response);
                 this.tokenStorage.SetStoredUser(response);
             }
-        })
+        });
     }
 
     public UpdateGameAuthSettings(data: GameAuthenticationUpdateRequest): void {
@@ -181,7 +181,7 @@ export class AuthenticationService extends ApiImplementation {
                 this.user.next(response);
                 this.tokenStorage.SetStoredUser(response);
             }
-        })
+        });
     }
 
     public UpdateEmailAddress(newEmailAddress: string): void {
@@ -201,7 +201,7 @@ export class AuthenticationService extends ApiImplementation {
                 this.user.next(response);
                 this.tokenStorage.SetStoredUser(response);
             }
-        })
+        });
     }
 
     public RequestEmailAddressVerificationEmail(): void {
@@ -221,28 +221,20 @@ export class AuthenticationService extends ApiImplementation {
                     }
                 });
             }
-        })
+        });
     }
 
-    public RequestAuthedPasswordResetEmail(): void {
-        this.http.post<Response>("/sendPasswordResetEmail", null).subscribe({
+    public RequestPasswordResetEmail(emailAddress: string): void {
+        this.http.put<Response>("/sendPasswordResetEmail", {emailAddress: emailAddress}).subscribe({
             error: error => {
                 const apiError: RefreshApiError | undefined = error.error?.error;
                 this.bannerService.warn("Failed to request a password reset email", apiError == null ? error.message : apiError.message);
             },
             next: _ => {
-                let successShown: boolean = false
-                this.user.subscribe((user) => {
-                    if (user && !successShown) {
-                        this.bannerService.success("Password reset email was requested!", "An email was sent to '" + user.emailAddress + "'! "
-                            + "Check your inbox, or your spam folder. If you still don't see an email, ask an admin for help!");
-
-                        successShown = true;
-                    }
-                });
-                
+                this.bannerService.success("Password reset email was requested!", "An email was sent to '" + emailAddress + "'! "
+                    + "Check your inbox, or your spam folder. If you still don't see an email, ask an admin for help!");
             }
-        })
+        });
     }
 
     public UpdateUserAvatar(hash: string): void {
@@ -258,7 +250,7 @@ export class AuthenticationService extends ApiImplementation {
                 this.user.next(response);
                 this.tokenStorage.SetStoredUser(response);
             }
-        })
+        });
     }
 
     public DeleteAccount(passwordSha512: string): void {
@@ -274,6 +266,6 @@ export class AuthenticationService extends ApiImplementation {
                 this.user.next(undefined);
                 this.ResetStoredInformation();
             }
-        })
+        });
     }
 }
