@@ -204,6 +204,47 @@ export class AuthenticationService extends ApiImplementation {
         })
     }
 
+    public RequestEmailAddressVerificationEmail(): void {
+        this.http.post<Response>("/verify/resend", null).subscribe({
+            error: error => {
+                const apiError: RefreshApiError | undefined = error.error?.error;
+                this.bannerService.warn("Failed to request a new verification email", apiError == null ? error.message : apiError.message);
+            },
+            next: _ => {
+                let successShown: boolean = false
+                this.user.subscribe((user) => {
+                    if (user && !successShown) {
+                        this.bannerService.success("Email address verification email was requested!", "An email was sent to '" + user.emailAddress + "'! "
+                            + "Check your inbox, or your spam folder. If you still don't see an email, ensure you typed your address correctly, otherwise ask an admin for help!");
+
+                        successShown = true;
+                    }
+                });
+            }
+        })
+    }
+
+    public RequestAuthedPasswordResetEmail(): void {
+        this.http.post<Response>("/sendPasswordResetEmail", null).subscribe({
+            error: error => {
+                const apiError: RefreshApiError | undefined = error.error?.error;
+                this.bannerService.warn("Failed to request a password reset email", apiError == null ? error.message : apiError.message);
+            },
+            next: _ => {
+                let successShown: boolean = false
+                this.user.subscribe((user) => {
+                    if (user && !successShown) {
+                        this.bannerService.success("Password reset email was requested!", "An email was sent to '" + user.emailAddress + "'! "
+                            + "Check your inbox, or your spam folder. If you still don't see an email, ask an admin for help!");
+
+                        successShown = true;
+                    }
+                });
+                
+            }
+        })
+    }
+
     public UpdateUserAvatar(hash: string): void {
         this.http.patch<ExtendedUser>("/users/me", {iconHash: hash}).subscribe({
             error: error => {
