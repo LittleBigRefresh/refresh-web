@@ -4,7 +4,7 @@
   <app-responsive-grid>
     @for (photo of this.photos; track photo.photoId) {
       <app-container [padding]=false>
-        <app-photo [photo]="photo" [link]="true"></app-photo>
+        <app-photo [photo]="photo" [link]="true" (deleted)="removePhoto(photo.photoId)" />
       </app-container>
     }
   </app-responsive-grid>
