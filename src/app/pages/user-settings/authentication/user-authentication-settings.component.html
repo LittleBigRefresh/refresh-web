@@ -2,20 +2,11 @@
 @if (ownUser) {
     <div class="flex flex-col">
         <div class="mb-4">
-            <div class="flex flex-row gap-x-2">
-                <div class="group relative flex justify-center items-center aspect-square my-2.5" >
-                    <app-user-avatar [user]="ownUser" [size]="(layout.isMobile | async) ? 100 : 176" avatar></app-user-avatar>
-                    <input type="file" (change)="avatarChanged($event).then()" class="hidden" id="pfpInput">
-                    <label for="pfpInput" class="flex rounded bg-[#000000aa] h-full w-full absolute justify-center items-center opacity-0 group-hover:opacity-69 transition-opacity">
-                        <fa-icon [icon]="faPencil" class="text-4xl"></fa-icon>
-                    </label>
-                </div>
-                <div class="mx-4 my-4 flex flex-col gap-y-2">
-                    <app-page-title />
-                    <app-button text="Save Changes" [icon]="faFloppyDisk" [enabled]="hasPendingChanges" color="bg-primary" (click)="uploadChanges()"></app-button>
-                </div>
-            </div>
-            <app-textarea class="w-full" [icon]="faPencil" [form]="form" placeholder="Introduce yourself..." ctrlName="description" type="description" (change)="checkDescriptionChanges()"></app-textarea>
+            <p>This page allows you to do non-profile changes to your account, such as managing what game authentication methods you'd like to use.</p>
+            <p>
+                For profile and server-side game preference settings, such as whether to hide modded levels in-game, check out
+                <app-router-link class="mt-4" routerLink="/settings/profile">the Profile Settings page.</app-router-link>
+            </p>
         </div>
         <app-two-pane-layout>
             <app-container class="w-full">
@@ -24,11 +15,11 @@
                         Allowed Game Login Methods
                     </p>
                 </app-pane-title>
-                <app-divider></app-divider>
+                <app-divider />
                 <div>
-                    <app-checkbox label="Allow login via PSN (PS3 / Vita / PSP)" [icon]="faGamepad" [form]="form" ctrlName="allowPsnAuth"></app-checkbox>
-                    <app-checkbox label="Allow login via RPCN (RPCS3 / RePlanet)" [icon]="faDesktop" [form]="form" ctrlName="allowRpcnAuth"></app-checkbox>
-                    <app-checkbox label="Allow login via approved IP Addresses" [icon]="faKey" [form]="form" ctrlName="allowIpAuth"></app-checkbox>
+                    <app-checkbox label="Allow login via PSN (PS3 / Vita / PSP)" [icon]="faGamepad" [form]="form" ctrlName="allowPsnAuth" />
+                    <app-checkbox label="Allow login via RPCN (RPCS3 / RePlanet)" [icon]="faDesktop" [form]="form" ctrlName="allowRpcnAuth" />
+                    <app-checkbox label="Allow login via approved IP Addresses" [icon]="faKey" [form]="form" ctrlName="allowIpAuth" />
                     <!-- TODO Bluesphere, Shadnet options -->
                 </div>
             </app-container>
@@ -38,10 +29,29 @@
                         Email and Password
                     </p>
                 </app-pane-title>
-                <app-divider></app-divider>
+
+                <app-divider />
                 
-                <app-textbox label="Change your Email Address" [icon]="faEnvelope" [form]="form" ctrlName="emailAddress" placeholder="your-email@example.com" />
-                <app-button text="Create Reset Password Email" />
+                <div class="flex flex-col gap-y-2">
+                    <p>Here you can change your email address, request a verification email to be resent to your new email address if your current email address is unverified, and request a password reset email to be sent to your current email address.</p>
+                    <br>
+                    
+                    <app-textbox label="Enter the new email address you'd like to use" [icon]="faEnvelope" [form]="form" ctrlName="emailAddress" placeholder="your-new-email@example.com" />
+                    
+                    <!-- TODO only enable if email address was changed -->
+                    <div class="flex flex-row flex-wrap gap-x-2 gap-y-2">
+                        <app-button text="Discard changes" [enabled]="wasEmailAddressEdited" [icon]="faCancel" color="bg-red" />
+                        <app-button text="Update email address" [enabled]="wasEmailAddressEdited" [icon]="faFloppyDisk" color="bg-primary" />
+                    </div>
+                    
+                    <app-button class="min-w-full" [enabled]="!ownUser.emailAddressVerified" text="Send email address verification email" [icon]="faEnvelope" color="bg-secondary" />
+                    
+                    <app-divider />
+                    
+                    <app-button class="min-w-full" text="Send reset password email" [icon]="faKey" color="bg-secondary" />
+                </div>
+                
+
                 <div class="flex flex-wrap justify-evenly gap-x-2 gap-y-4">
                     <div class="text-nowrap">
                         <p>
@@ -66,7 +76,7 @@
                 </div>
             </app-container>
         </app-two-pane-layout>
-        <app-router-link class="mt-4" routerLink="/settings/account">Not what you were looking for? Check out the Account Settings page!</app-router-link>
+        <app-router-link class="mt-4" routerLink="/settings/profile">Not what you were looking for? Check out the Profile Settings page!</app-router-link>
     </div>
 
     @defer (when showEmailAddressEditDialog) { @if (showEmailAddressEditDialog) {
