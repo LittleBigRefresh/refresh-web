@@ -175,7 +175,7 @@ export class AuthenticationService extends ApiImplementation {
                 this.bannerService.warn("Failed to update your game auth settings", apiError == null ? error.message : apiError.message);
             },
             next: response => {
-                this.bannerService.success("Authentication Settings updated!", "Your game authentication settings were successfully updated! Happy playing!");
+                this.bannerService.success("Authentication Settings updated!", "Your game authentication settings were successfully updated! Happy gaming!");
 
                 // Update local user data
                 this.user.next(response);

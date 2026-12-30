@@ -117,6 +117,30 @@ export class UserAuthenticationSettingsComponent {
         this.cd.detectChanges();
     }
 
+    discardGameAuthChanges() {
+        if (!this.ownUser) return;
+        this.form.controls.allowPsnAuth.setValue(this.ownUser.psnAuthenticationAllowed);
+        this.form.controls.allowRpcnAuth.setValue(this.ownUser.rpcnAuthenticationAllowed);
+        this.form.controls.allowIpAuth.setValue(this.ownUser.allowIpAuthentication);
+        this.hasPendingGameAuthChanges = false;
+        this.cd.detectChanges();
+    }
+
+    uploadGameAuthChanges() {
+        if (!this.hasPendingGameAuthChanges) {
+            this.bannerService.warn("Failed to update your game auth settings", "There were no pending changes.");
+            return;
+        }
+
+        let request: GameAuthenticationUpdateRequest = {
+            psnAuthenticationAllowed: this.form.controls.allowPsnAuth.getRawValue()!,
+            rpcnAuthenticationAllowed: this.form.controls.allowRpcnAuth.getRawValue()!,
+            allowIpAuthentication: this.form.controls.allowIpAuth.getRawValue()!,
+        };
+
+        this.auth.UpdateGameAuthSettings(request);
+    }
+
     getUnverifiedIpAddresses() {
         if (!this.ownUser) return;
 
@@ -225,6 +249,12 @@ export class UserAuthenticationSettingsComponent {
         this.approvedIpAddresses = newList;
     }
 
+    discardNewEmailAddress() {
+        if (!this.ownUser) return;
+        this.form.controls.emailAddress.setValue(this.ownUser.emailAddress);
+        this.wasEmailAddressEdited = false;
+    }
+
     uploadNewEmailAddress() {
         if (!this.ownUser) return;
         if (!this.wasEmailAddressEdited) {
@@ -234,6 +264,7 @@ export class UserAuthenticationSettingsComponent {
 
         this.auth.UpdateEmailAddress(this.form.controls.emailAddress.getRawValue()!);
         this.toggleEmailAddressEditDialog(false);
+        this.cd.detectChanges();
     }
 
     requestEmailAddressVerificationEmail() {
@@ -255,21 +286,6 @@ export class UserAuthenticationSettingsComponent {
 
         this.auth.RequestPasswordResetEmail(this.ownUser.emailAddress);
         this.togglePasswordResetDialog(false);
-    }
-
-    uploadGameAuthChanges() {
-        if (!this.hasPendingGameAuthChanges) {
-            this.bannerService.warn("Failed to update your game auth settings", "There were no pending changes.");
-            return;
-        }
-
-        let request: GameAuthenticationUpdateRequest = {
-            psnAuthenticationAllowed: this.form.controls.allowPsnAuth.getRawValue()!,
-            rpcnAuthenticationAllowed: this.form.controls.allowRpcnAuth.getRawValue()!,
-            allowIpAuthentication: this.form.controls.allowIpAuth.getRawValue()!,
-        };
-
-        this.auth.UpdateGameAuthSettings(request);
     }
 
     protected showEmailAddressEditDialog: boolean = false;

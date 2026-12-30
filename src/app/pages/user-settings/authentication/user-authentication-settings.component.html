@@ -20,15 +20,21 @@
                 <app-divider />
                 
                 <div class="flex flex-col gap-y-2">
-                    <p>Here you can change your email address, request a verification email to be resent to your new email address if your current email address is unverified, and request a password reset email to be sent to your current email address.</p>
+                    <p>Here you can update your email address if you want to change it. Note that your new address would likely be marked as unverified, meaning you'd have to verify it before you can upload any UGC again!</p>
+                    <br>
+
+                    <p>Your current email address: <b>{{ ownUser.emailAddress ?? 'None' }}</b></p>
                     <br>
                     
                     <app-textbox label="Enter the new email address you'd like to use" [icon]="faEnvelope" [form]="form" ctrlName="emailAddress" placeholder="your-new-email@example.com" />
                     
                     <!-- TODO only enable if email address was changed -->
                     <div class="flex flex-row flex-wrap gap-x-2 gap-y-2">
-                        <app-button text="Discard changes" [enabled]="wasEmailAddressEdited" [icon]="faCancel" color="bg-red" />
-                        <app-button text="Update email address" [enabled]="wasEmailAddressEdited" [icon]="faFloppyDisk" color="bg-primary" />
+                        <app-button text="Discard changes" [enabled]="wasEmailAddressEdited"
+                            [icon]="faCancel" color="bg-red" (click)="discardNewEmailAddress()" />
+
+                        <app-button text="Update email address" [enabled]="wasEmailAddressEdited && form.controls.emailAddress.getRawValue().length > 0"
+                                [icon]="faFloppyDisk" color="bg-primary" (click)="toggleEmailAddressEditDialog(true)" />
                     </div>
                 </div>
             </app-container>
@@ -43,10 +49,13 @@
                 <app-divider />
                 
                 <div class="flex flex-col gap-y-4">
-                    <p>Here you can request a verification email to be resent to your new email address if your current email address is unverified, and request a password reset email to be sent to your current email address if you want to change it.</p>
+                    <p>Here you can request a verification email to be sent to your new email address if your current email address is unverified, and request a password reset email to be sent to your current email address if you want to change it.</p>
                     <br>
-                    
-                    <app-button class="min-w-full" [enabled]="!ownUser.emailAddressVerified" text="Re-send email address verification email" [icon]="faEnvelope" color="bg-primary" (click)="requestEmailAddressVerificationEmail()" />
+
+                    <p>Your current email address is <b>{{ ownUser.emailAddressVerified ? 'Verified' : 'Unverified' }}</b></p>
+                    <br>
+
+                    <app-button class="min-w-full" [enabled]="!ownUser.emailAddressVerified" text="Send email address verification email" [icon]="faEnvelope" color="bg-primary" (click)="requestEmailAddressVerificationEmail()" />
                     <app-button class="min-w-full" text="Send reset password email" [icon]="faKey" color="bg-primary" (click)="togglePasswordResetDialog(true)" />
                 </div>
             </app-container>
@@ -73,10 +82,17 @@
                 </app-pane-title>
                 <app-divider />
                 <div>
-                    <app-checkbox label="Allow primary login via PSN&shy; (PS3 / Vita / PSP)" [icon]="faGamepad" [form]="form" ctrlName="allowPsnAuth" />
-                    <app-checkbox label="Allow primary login via RPCN&shy; (RPCS3 / RePlanet)" [icon]="faDesktop" [form]="form" ctrlName="allowRpcnAuth" />
-                    <app-checkbox label="Allow secondary login via approved IP Addresses&shy; (incase primary login fails)" [icon]="faKey" [form]="form" ctrlName="allowIpAuth" />
+                    <app-checkbox (change)="checkGameSettingsChanges()" label="Allow primary login via PSN (PS3 / Vita / PSP)" [icon]="faGamepad" [form]="form" ctrlName="allowPsnAuth" />
+                    <app-checkbox (change)="checkGameSettingsChanges()" label="Allow primary login via RPCN (RPCS3 / RePlanet)" [icon]="faDesktop" [form]="form" ctrlName="allowRpcnAuth" />
+                    <app-checkbox (change)="checkGameSettingsChanges()" label="Allow secondary login via approved IP Addresses (incase primary login fails)" [icon]="faKey" [form]="form" ctrlName="allowIpAuth" />
                     <!-- TODO Bluesphere, Shadnet options -->
+                    <div class="flex flex-row flex-wrap gap-x-2 gap-y-2 mt-2">
+                        <app-button text="Discard changes" [enabled]="hasPendingGameAuthChanges"
+                            [icon]="faCancel" color="bg-red" (click)="discardGameAuthChanges()" />
+
+                        <app-button text="Update game login settings" [enabled]="hasPendingGameAuthChanges"
+                                [icon]="faFloppyDisk" color="bg-primary" (click)="uploadGameAuthChanges()" />
+                    </div>
                 </div>
             </app-container>
 
