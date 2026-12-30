@@ -7,7 +7,7 @@ import { PageTitleComponent } from "../../../components/ui/text/page-title.compo
 import { TwoPaneLayoutComponent } from "../../../components/ui/layouts/two-pane-layout.component";
 import { ContainerComponent } from "../../../components/ui/container.component";
 import { FormControl, FormGroup } from "@angular/forms";
-import { faCancel, faDesktop, faEnvelope, faFloppyDisk, faGamepad, faKey, faPencil } from "@fortawesome/free-solid-svg-icons";
+import { faCancel, faCheck, faCross, faDesktop, faEnvelope, faFloppyDisk, faGamepad, faKey, faPencil, faRefresh, faSignOutAlt, faTrash, faXmark } from "@fortawesome/free-solid-svg-icons";
 import { PaneTitleComponent } from "../../../components/ui/text/pane-title.component";
 import { DividerComponent } from "../../../components/ui/divider.component";
 import { UserAvatarComponent } from "../../../components/ui/photos/user-avatar.component";
@@ -24,6 +24,10 @@ import { ContentVisibilityPipe } from "../../../pipes/content-visibility.pipe";
 import { TextboxComponent } from "../../../components/ui/form/textbox.component";
 import { ConfirmationDialogComponent } from "../../../components/ui/confirmation-dialog.component";
 import { GameAuthenticationUpdateRequest } from "../../../api/types/users/game-authentication-update-request";
+import { UserIpApprovedResponse } from "../../../api/types/users/user-ip-approved-response";
+import { UserIpUnverifiedResponse } from "../../../api/types/users/user-ip-unverified-response";
+import { DarkContainerComponent } from "../../../components/ui/dark-container.component";
+import { DateComponent } from "../../../components/ui/info/date.component";
 
 @Component({
     selector: 'app-user-authentication-settings',
@@ -34,14 +38,13 @@ import { GameAuthenticationUpdateRequest } from "../../../api/types/users/game-a
     PaneTitleComponent,
     DividerComponent,
     FaIconComponent,
-    AsyncPipe,
-    UserAvatarComponent,
     ButtonComponent,
     CheckboxComponent,
-    RadioButtonGroupComponent,
     RouterLinkComponent,
     TextboxComponent,
-    ConfirmationDialogComponent
+    ConfirmationDialogComponent,
+    DarkContainerComponent,
+    DateComponent
 ],
     providers: [
         ContentVisibilityPipe
@@ -62,6 +65,15 @@ export class UserAuthenticationSettingsComponent {
 
     wasEmailAddressEdited: boolean = false;
     hasPendingGameAuthChanges: boolean = false;
+
+    approvedIpAddresses: UserIpApprovedResponse[] = [];
+    unverifiedIpAddresses: UserIpUnverifiedResponse[] = [];
+
+    loadingApprovedIpAddresses: boolean = true;
+    loadingUnverifiedIpAddresses: boolean = true;
+
+    approvedIpFetchErrorMessage: string | undefined;
+    unverifiedIpFetchErrorMessage: string | undefined;
 
     protected isMobile: boolean = false;
 
@@ -110,20 +122,140 @@ export class UserAuthenticationSettingsComponent {
         this.cd.detectChanges();
     }
 
-    getPendingIpAddresses() {
+    getUnverifiedIpAddresses() {
+        if (!this.ownUser) return;
 
+        this.client.getUnverifiedGameIpAddresses().subscribe({
+            error: error => {
+                const apiError: RefreshApiError | undefined = error.error?.error;
+                this.unverifiedIpFetchErrorMessage = apiError == null ? error.message : apiError.message;
+                this.cd.detectChanges();
+            },
+            next: data => {
+                this.unverifiedIpFetchErrorMessage = undefined;
+                this.unverifiedIpAddresses = data.data;
+                this.cd.detectChanges();
+            }
+        });
     }
 
     getApprovedIpAddresses() {
+        if (!this.ownUser) return;
 
+        this.client.getApprovedGameIpAddresses().subscribe({
+            error: error => {
+                const apiError: RefreshApiError | undefined = error.error?.error;
+                this.approvedIpFetchErrorMessage = apiError == null ? error.message : apiError.message;
+                this.cd.detectChanges();
+            },
+            next: data => {
+                this.approvedIpFetchErrorMessage = undefined;
+                this.approvedIpAddresses = data.data;
+                this.cd.detectChanges();
+            }
+        });
     }
 
-    ApproveIpAddress(ipAddress: string) {
+    approveIpAddress(ipAddress: string) {
+        if (!this.ownUser) return;
 
+        this.client.approveUnverifiedGameIpAddress(ipAddress).subscribe({
+            error: error => {
+                const apiError: RefreshApiError | undefined = error.error?.error;
+                this.bannerService.error("Failed to approve unverified IP address '" + ipAddress + "'!", apiError == null ? error.message : apiError.message);
+            },
+            next: _ => {
+                this.bannerService.success("IP address '" + ipAddress + "' was successfully approved and removed from unverified list!", "");
+
+                // Move to approved list
+                this.removeIpAddressFromUnverified(ipAddress);
+                this.approvedIpAddresses.push({
+                    ipAddress: ipAddress,
+                    verifiedAt: new Date(Date.now()),
+                })
+                this.cd.detectChanges();
+            }
+        });
     }
 
     denyIpAddress(ipAddress: string) {
+        if (!this.ownUser) return;
 
+        this.client.denyUnverifiedGameIpAddress(ipAddress).subscribe({
+            error: error => {
+                const apiError: RefreshApiError | undefined = error.error?.error;
+                this.bannerService.error("Failed to deny unverified IP address '" + ipAddress + "'!", apiError == null ? error.message : apiError.message);
+            },
+            next: _ => {
+                this.bannerService.success("IP address '" + ipAddress + "' was successfully denied and removed from unverified list!", "");
+                this.removeIpAddressFromUnverified(ipAddress);
+                this.cd.detectChanges();
+            }
+        });
+    }
+
+    unapproveIpAddress(ipAddress: string) {
+        if (!this.ownUser) return;
+
+        this.client.removeApprovedGameIpAddress(ipAddress).subscribe({
+            error: error => {
+                const apiError: RefreshApiError | undefined = error.error?.error;
+                this.bannerService.error("Failed to remove IP address '" + ipAddress + "' from approved list!", apiError == null ? error.message : apiError.message);
+            },
+            next: _ => {
+                this.bannerService.success("IP address '" + ipAddress + "' was successfully removed from approved list!", "");
+                this.removeIpAddressFromApproved(ipAddress);
+                this.cd.detectChanges();
+            }
+        });
+    }
+
+    private removeIpAddressFromUnverified(ipAddress: string) {
+        let newList: UserIpUnverifiedResponse[] = [];
+
+        for (let response of this.unverifiedIpAddresses) {
+            if (response.ipAddress !== ipAddress) newList.push(response);
+        }
+
+        this.unverifiedIpAddresses = newList;
+    }
+
+    private removeIpAddressFromApproved(ipAddress: string) {
+        let newList: UserIpApprovedResponse[] = [];
+
+        for (let response of this.approvedIpAddresses) {
+            if (response.ipAddress !== ipAddress) newList.push(response);
+        }
+
+        this.approvedIpAddresses = newList;
+    }
+
+    uploadNewEmailAddress() {
+        if (!this.ownUser) return;
+        if (!this.wasEmailAddressEdited) {
+            this.bannerService.warn("Failed to change email address", "The entered email address seems to be the same as the one you're already using!");
+            return;
+        }
+
+        this.auth.UpdateEmailAddress(this.form.controls.emailAddress.getRawValue()!);
+        this.toggleEmailAddressEditDialog(false);
+    }
+
+    requestEmailAddressVerificationEmail() {
+        if (!this.ownUser) return;
+        if (this.ownUser.emailAddressVerified) {
+            this.bannerService.warn("Failed to request a new verification email", "Your current email address is already verified! Happy gaming!");
+            return;
+        }
+
+        this.auth.RequestEmailAddressVerificationEmail();
+    }
+
+    requestPasswordResetEmail() {
+        if (!this.ownUser) return;
+
+        this.auth.RequestAuthedPasswordResetEmail();
+        this.togglePasswordResetDialog(false);
     }
 
     uploadGameAuthChanges() {
@@ -141,6 +273,20 @@ export class UserAuthenticationSettingsComponent {
         this.auth.UpdateGameAuthSettings(request);
     }
 
+    protected showEmailAddressEditDialog: boolean = false;
+
+    protected toggleEmailAddressEditDialog(visibility: boolean) {
+        this.showEmailAddressEditDialog = visibility;
+    }
+
+    protected showPasswordResetDialog: boolean = false;
+
+    protected togglePasswordResetDialog(visibility: boolean) {
+        this.showPasswordResetDialog = visibility;
+    }
+
+    // TODO prompts for removing/denying/approving IP addresses
+
     protected readonly faPencil = faPencil;
     protected readonly faFloppyDisk = faFloppyDisk;
     protected readonly faGamepad = faGamepad;
@@ -148,5 +294,10 @@ export class UserAuthenticationSettingsComponent {
     protected readonly faKey = faKey;
     protected readonly faEnvelope = faEnvelope;
     protected readonly faCancel = faCancel;
+    protected readonly faSignOutAlt = faSignOutAlt;
+    protected readonly faRefresh = faRefresh;
+    protected readonly faTrash = faTrash;
+    protected readonly faXmark = faXmark;
+    protected readonly faCheck = faCheck;
     protected readonly contentVisibility = ContentVisibility;
 }
