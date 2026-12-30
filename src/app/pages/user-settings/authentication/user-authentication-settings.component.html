@@ -23,7 +23,7 @@
                     <p>Here you can update your email address if you want to change it. Note that your new address would likely be marked as unverified, meaning you'd have to verify it before you can upload any UGC again!</p>
                     <br>
 
-                    <p>Your current email address: <b>{{ ownUser.emailAddress ?? 'None' }}</b></p>
+                    <p>Your current email address: <b class="word-wrap-and-break">{{ ownUser.emailAddress ?? 'None' }}</b></p>
                     <br>
                     
                     <app-textbox label="Enter the new email address you'd like to use" [icon]="faEnvelope" [form]="form" ctrlName="emailAddress" placeholder="your-new-email@example.com" />

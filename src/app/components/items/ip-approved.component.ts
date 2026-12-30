@@ -21,7 +21,7 @@ import { ConfirmationDialogComponent } from '../ui/confirmation-dialog.component
     template: `
     <app-container class="w-full">
         <div class="w-full flex flex-col gap-y-2">
-            <p class="text-xl font-bold">{{ data.ipAddress }}</p>
+            <p class="text-xl font-bold word-wrap-and-break">{{ data.ipAddress }}</p>
             <p class="text-gentle">Approved <app-date [date]="data.verifiedAt"></app-date></p>
 
             <app-button text="Unapprove" [icon]="faTrash" color="bg-red" (click)="toggleUnapproveDialog(true)" [enabled]="!isLoading" />

@@ -21,7 +21,7 @@ import { ConfirmationDialogComponent } from '../ui/confirmation-dialog.component
     template: `
     <app-container class="w-full">
       <div class="w-full flex flex-col gap-y-2">
-        <p class="text-xl font-bold">{{ data.ipAddress }}</p>
+        <p class="text-xl font-bold word-wrap-and-break">{{ data.ipAddress }}</p>
         <p class="text-gentle">Login attempted <app-date [date]="data.createdAt"></app-date></p>
 
         <div class="flex flex-row flex-wrap justify-start gap-x-2 gap-y-2">

@@ -263,6 +263,7 @@ export class UserAuthenticationSettingsComponent {
     }
 
     protected goToAccountDeletionPage() {
+        // TODO go to top of deletion page too, to show the entire warning on the page
         this.router.navigate(['/settings/delete']);
     }
 
