@@ -9,6 +9,7 @@ import { sha512Async } from "../../../helpers/crypto";
 import { ButtonComponent } from "../../../components/ui/form/button.component";
 import { BannerService } from "../../../banners/banner.service";
 import { TextboxComponent } from "../../../components/ui/form/textbox.component";
+import { ConfirmationDialogComponent } from "../../../components/ui/confirmation-dialog.component";
 
 @Component({
     selector: 'app-user-deletion',
@@ -16,17 +17,18 @@ import { TextboxComponent } from "../../../components/ui/form/textbox.component"
     PageTitleComponent,
     DividerComponent,
     ButtonComponent,
-    TextboxComponent
+    TextboxComponent,
+    ConfirmationDialogComponent
 ],
     templateUrl: './user-deletion.component.html',
     changeDetection: ChangeDetectionStrategy.Eager,
     styles: ``
 })
 
-export class UserAuthenticationSettingsComponent {
+export class UserDeletionComponent {
     ownUser: ExtendedUser | undefined | null;
     form = new FormGroup({
-        password: new FormControl(),
+        password: new FormControl(""),
     });
 
     constructor(private auth: AuthenticationService, private bannerService: BannerService, protected cd: ChangeDetectorRef) 
@@ -44,6 +46,7 @@ export class UserAuthenticationSettingsComponent {
     }
 
     deleteAccount() {
+        this.toggleDeletionDialog(false);
         if (!this.ownUser) return;
 
         const password: string = this.form.controls.password.getRawValue()!;
@@ -55,6 +58,12 @@ export class UserAuthenticationSettingsComponent {
         sha512Async(password).then(passwordSha512 => {
             this.auth.DeleteAccount(passwordSha512);
         })
+    }
+
+    protected showDeletionDialog: boolean = false;
+
+    protected toggleDeletionDialog(visibility: boolean) {
+        this.showDeletionDialog = visibility;
     }
 
     protected readonly faSkull = faSkull;
