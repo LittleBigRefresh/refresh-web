@@ -254,7 +254,7 @@ export class AuthenticationService extends ApiImplementation {
     }
 
     public DeleteAccount(passwordSha512: string): void {
-        this.http.delete<ExtendedUser>("/users/me").subscribe({
+        this.http.delete<ExtendedUser>("/users/me", {body: {passwordSha512: passwordSha512}}).subscribe({
             error: error => {
                 const apiError: RefreshApiError | undefined = error.error?.error;
                 this.bannerService.error("Account deletion failed", apiError == null ? error.message : apiError.message);
