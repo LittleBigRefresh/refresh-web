@@ -182,4 +182,20 @@ export class AuthenticationService extends ApiImplementation {
             }
         })
     }
+
+    public DeleteAccount(passwordSha512: string): void {
+        this.http.delete<ExtendedUser>("/users/me").subscribe({
+            error: error => {
+                const apiError: RefreshApiError | undefined = error.error?.error;
+                this.bannerService.error("Account deletion failed", apiError == null ? error.message : apiError.message);
+            },
+            next: response => {
+                this.bannerService.success("User updated!", "Your account has been successfully deleted. Goodbye. Keep in mind you won't be able to reclaim this name anymore!");
+
+                // Update local user data
+                this.user.next(undefined);
+                this.ResetStoredInformation();
+            }
+        })
+    }
 }
