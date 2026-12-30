@@ -1,6 +1,6 @@
 <app-page-title />
 @if (ownUser) {
-    <div class="flex flex-col">
+    <div class="flex flex-col gap-y-4">
         <div class="mb-4">
             <p>This page allows you to do non-profile changes to your account, such as managing what game authentication methods you'd like to use.</p>
             <p>
@@ -8,25 +8,12 @@
                 <app-router-link class="mt-4" routerLink="/settings/profile">the Profile Settings page.</app-router-link>
             </p>
         </div>
+
         <app-two-pane-layout>
-            <app-container class="w-full">
+            <app-container class="w-full mb-4">
                 <app-pane-title>
                     <p>
-                        Allowed Game Login Methods
-                    </p>
-                </app-pane-title>
-                <app-divider />
-                <div>
-                    <app-checkbox label="Allow login via PSN (PS3 / Vita / PSP)" [icon]="faGamepad" [form]="form" ctrlName="allowPsnAuth" />
-                    <app-checkbox label="Allow login via RPCN (RPCS3 / RePlanet)" [icon]="faDesktop" [form]="form" ctrlName="allowRpcnAuth" />
-                    <app-checkbox label="Allow login via approved IP Addresses" [icon]="faKey" [form]="form" ctrlName="allowIpAuth" />
-                    <!-- TODO Bluesphere, Shadnet options -->
-                </div>
-            </app-container>
-            <app-container class="w-full">
-                <app-pane-title>
-                    <p>
-                        Email and Password
+                        Change Email Address
                     </p>
                 </app-pane-title>
 
@@ -43,67 +30,57 @@
                         <app-button text="Discard changes" [enabled]="wasEmailAddressEdited" [icon]="faCancel" color="bg-red" />
                         <app-button text="Update email address" [enabled]="wasEmailAddressEdited" [icon]="faFloppyDisk" color="bg-primary" />
                     </div>
-                    
-                    <app-button class="min-w-full" [enabled]="!ownUser.emailAddressVerified" text="Send email address verification email" [icon]="faEnvelope" color="bg-secondary" />
-                    
-                    <app-divider />
-                    
-                    <app-button class="min-w-full" text="Send reset password email" [icon]="faKey" color="bg-secondary" />
                 </div>
             </app-container>
-        </app-two-pane-layout>
 
-        <app-two-pane-layout>
-            <app-container class="w-full">
+            <app-container class="w-full mb-4">
                 <app-pane-title>
                     <p>
-                        Approved game IP Addresses
+                        Email Verification/Password Reset
                     </p>
                 </app-pane-title>
 
                 <app-divider />
-
-                <div>
-                    <p>Here you can see all IP addresses you have approved, which may log in as you in-game even if primary authentication (e.g. login via PSN, RPCN etc) fails.</p>
+                
+                <div class="flex flex-col gap-y-4">
+                    <p>Here you can request a verification email to be resent to your new email address if your current email address is unverified, and request a password reset email to be sent to your current email address if you want to change it.</p>
                     <br>
-                    @if (!ownUser.allowIpAuthentication) {
-                        <p class="text-emphasized-primary">These IP addresses, although approved, may not bypass PSN/RPCN/etc login currently, because 'Allow login via approved IP Addresses' is not enabled above!</p>
-                    }
                     
-                    <app-divider />
-                    <app-button text="Refresh list" [icon]="faRefresh" color="bg-secondary" [enabled]="ownUser.allowIpAuthentication" />
-
-                    <app-dark-container>
-                        @if (loadingApprovedIpAddresses) {
-                            <p>Downloading approved IP list... Please wait.</p>
-                        }
-                        @else if (approvedIpFetchErrorMessage) {
-                            <p class="text-xl"><b>Failed to download approved IP address list!</b></p>
-                            <p>{{approvedIpFetchErrorMessage}}</p>
-                        }
-                        @else if (approvedIpAddresses.length <= 0) {
-                            <p>No approved IP addresses, yet...</p>
-                        }
-                        @else {
-                            <div class="flex flex-col gap-y-3">
-                                @for (response of approvedIpAddresses; track response.ipAddress) {
-                                    <app-container class="w-full">
-                                        <div class="w-full flex flex-col gap-y-2">
-                                            <p class="text-xl font-bold">{{ response.ipAddress }}</p>
-                                            <p class="text-gentle">Approved <app-date [date]="response.verifiedAt"></app-date></p>
-
-                                            <!-- TODO disable button while waiting -->
-                                            <app-button text="Unapprove" [icon]="faTrash" color="bg-red" (click)="unapproveIpAddress(response.ipAddress)" />
-                                        </div>
-                                    </app-container>
-                                }
-                            </div>
-                        }
-                    </app-dark-container>
-                    
+                    <app-button class="min-w-full" [enabled]="!ownUser.emailAddressVerified" text="Re-send email address verification email" [icon]="faEnvelope" color="bg-primary" (click)="requestEmailAddressVerificationEmail()" />
+                    <app-button class="min-w-full" text="Send reset password email" [icon]="faKey" color="bg-primary" (click)="togglePasswordResetDialog(true)" />
                 </div>
             </app-container>
-            <app-container class="w-full">
+
+            <app-container class="w-full mb-4">
+                <app-pane-title>
+                    <p>
+                        Placeholder
+                    </p>
+                </app-pane-title>
+
+                <app-divider />
+                
+                <div class="flex flex-col gap-y-2">
+                    <p>Maybe we could put 2FA settings here, once Refresh supports it?</p>
+                </div>
+            </app-container>
+
+            <app-container class="w-full mb-4">
+                <app-pane-title>
+                    <p>
+                        Allowed Game Login Methods
+                    </p>
+                </app-pane-title>
+                <app-divider />
+                <div>
+                    <app-checkbox label="Allow primary login via PSN&shy; (PS3 / Vita / PSP)" [icon]="faGamepad" [form]="form" ctrlName="allowPsnAuth" />
+                    <app-checkbox label="Allow primary login via RPCN&shy; (RPCS3 / RePlanet)" [icon]="faDesktop" [form]="form" ctrlName="allowRpcnAuth" />
+                    <app-checkbox label="Allow secondary login via approved IP Addresses&shy; (incase primary login fails)" [icon]="faKey" [form]="form" ctrlName="allowIpAuth" />
+                    <!-- TODO Bluesphere, Shadnet options -->
+                </div>
+            </app-container>
+
+            <app-container class="w-full mb-4">
                 <app-pane-title>
                     <p>
                         Unverified game IP Addresses
@@ -112,13 +89,11 @@
 
                 <app-divider />
 
-                <div>
-                    <p>Here you can see all IP addresses which have tried authenticating as you in-game, while skipping PSN/RPCN/etc authentication.</p>
-                    <br>
-                    <p>Note that such IP addresses will only show here if your 'Allow login via approved IP Addresses' option above was enabled while these IP addresses were trying to login.</p>
-                    
-                    <app-divider />
-                    <app-button text="Refresh list" [icon]="faRefresh" color="bg-secondary" [enabled]="ownUser.allowIpAuthentication" />
+                <div class="flex flex-col gap-y-2">
+                    <div class="mb-2">
+                        <p>Here you can see all IP addresses which have tried authenticating as you in-game, while skipping PSN/RPCN/etc authentication.</p>
+                        <p>Note that such IP addresses will only show here if your 'Allow login via approved IP Addresses' option above was enabled while these IP addresses were trying to login.</p>
+                    </div>
 
                     <app-dark-container>
                         @if (loadingUnverifiedIpAddresses) {
@@ -150,6 +125,58 @@
                             </div>
                         }
                     </app-dark-container>
+
+                    <app-button text="Refresh list" [icon]="faRefresh" color="bg-secondary" [enabled]="ownUser.allowIpAuthentication" />
+                </div>
+            </app-container>
+
+            <app-container class="w-full mb-4">
+                <app-pane-title>
+                    <p>
+                        Approved game IP Addresses
+                    </p>
+                </app-pane-title>
+
+                <app-divider />
+
+                <div class="flex flex-col gap-y-2">
+                    <div class="mb-2">
+                        <p>Here you can see all IP addresses you have approved, which may log in as you in-game even if primary authentication (e.g. login via PSN, RPCN etc) fails.</p>
+
+                        @if (!ownUser.allowIpAuthentication) {
+                            <p class="text-emphasized-primary">These IP addresses, although approved, may not bypass PSN/RPCN/etc login currently, because 'Allow login via approved IP Addresses' is not enabled for your account above!</p>
+                        }
+                    </div>
+
+                    <app-dark-container>
+                        @if (loadingApprovedIpAddresses) {
+                            <p>Downloading approved IP list... Please wait.</p>
+                        }
+                        @else if (approvedIpFetchErrorMessage) {
+                            <p class="text-xl"><b>Failed to download approved IP address list!</b></p>
+                            <p>{{approvedIpFetchErrorMessage}}</p>
+                        }
+                        @else if (approvedIpAddresses.length <= 0) {
+                            <p>No approved IP addresses, yet...</p>
+                        }
+                        @else {
+                            <div class="flex flex-col gap-y-3">
+                                @for (response of approvedIpAddresses; track response.ipAddress) {
+                                    <app-container class="w-full">
+                                        <div class="w-full flex flex-col gap-y-2">
+                                            <p class="text-xl font-bold">{{ response.ipAddress }}</p>
+                                            <p class="text-gentle">Approved <app-date [date]="response.verifiedAt"></app-date></p>
+
+                                            <!-- TODO disable button while waiting -->
+                                            <app-button text="Unapprove" [icon]="faTrash" color="bg-red" (click)="unapproveIpAddress(response.ipAddress)" />
+                                        </div>
+                                    </app-container>
+                                }
+                            </div>
+                        }
+                    </app-dark-container>
+
+                    <app-button text="Refresh list" [icon]="faRefresh" color="bg-secondary" [enabled]="ownUser.allowIpAuthentication" />
                 </div>
             </app-container>
         </app-two-pane-layout>

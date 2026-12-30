@@ -10,14 +10,10 @@ import { FormControl, FormGroup } from "@angular/forms";
 import { faCancel, faCheck, faCross, faDesktop, faEnvelope, faFloppyDisk, faGamepad, faKey, faPencil, faRefresh, faSignOutAlt, faTrash, faXmark } from "@fortawesome/free-solid-svg-icons";
 import { PaneTitleComponent } from "../../../components/ui/text/pane-title.component";
 import { DividerComponent } from "../../../components/ui/divider.component";
-import { UserAvatarComponent } from "../../../components/ui/photos/user-avatar.component";
-import { FaIconComponent } from "@fortawesome/angular-fontawesome";
-import { AsyncPipe } from "@angular/common";
 import { ButtonComponent } from "../../../components/ui/form/button.component";
 import { BannerService } from "../../../banners/banner.service";
 import { RefreshApiError } from "../../../api/refresh-api-error";
 import { CheckboxComponent } from "../../../components/ui/form/checkbox.component";
-import { RadioButtonGroupComponent } from "../../../components/ui/form/radio-button-group.component";
 import { ContentVisibility } from "../../../api/types/content-visibility";
 import { RouterLinkComponent } from "../../../components/ui/text/links/router-link.component";
 import { ContentVisibilityPipe } from "../../../pipes/content-visibility.pipe";
@@ -37,7 +33,6 @@ import { DateComponent } from "../../../components/ui/info/date.component";
     ContainerComponent,
     PaneTitleComponent,
     DividerComponent,
-    FaIconComponent,
     ButtonComponent,
     CheckboxComponent,
     RouterLinkComponent,
@@ -253,8 +248,12 @@ export class UserAuthenticationSettingsComponent {
 
     requestPasswordResetEmail() {
         if (!this.ownUser) return;
+        if (!this.ownUser.emailAddress) {
+            this.bannerService.warn("Failed to request a password reset email", "Your account doesn't have an email address set!");
+            return;
+        }
 
-        this.auth.RequestAuthedPasswordResetEmail();
+        this.auth.RequestPasswordResetEmail(this.ownUser.emailAddress);
         this.togglePasswordResetDialog(false);
     }
 
