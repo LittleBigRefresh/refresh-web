@@ -287,11 +287,11 @@ export class ClientService extends ApiImplementation {
   // TODO proper pagination
   // legacy website didn't do it, so don't do it here either, for now...
   getUnverifiedGameIpAddresses() {
-    return this.http.get<ListWithData<UserIpUnverifiedResponse>>(`/verificationRequests?skip=0&count=100`);
+    return this.http.get<ListWithData<UserIpUnverifiedResponse>>(`/verificationRequests?skip=0&count=10`);
   }
 
   getApprovedGameIpAddresses() {
-    return this.http.get<ListWithData<UserIpApprovedResponse>>(`/verifiedIps?skip=0&count=100`);
+    return this.http.get<ListWithData<UserIpApprovedResponse>>(`/verifiedIps?skip=0&count=10`);
   }
 
   removeApprovedGameIpAddress(ipAddress: string) {
