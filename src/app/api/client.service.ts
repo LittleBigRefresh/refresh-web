@@ -15,7 +15,6 @@ import {Params} from "@angular/router";
 import {ApiImplementation} from "./api-implementation";
 import {Contest} from "./types/contests/contest";
 import {Score} from "./types/levels/score";
-import { LevelRelations } from './types/levels/level-relations';
 import { Asset } from './types/asset';
 import { Statistics } from './types/statistics';
 import { LevelUpdateRequest } from './types/levels/level-update-request';
@@ -26,6 +25,8 @@ import { PlanetInfo } from './types/users/planet-info';
 import { Announcement } from './types/announcement';
 import { LevelCategoryRoute } from './types/levels/level-category-route';
 import { PhotoCategoryRoute } from './types/photos/photo-category-route';
+import { UserIpUnverifiedResponse } from './types/users/user-ip-unverified-response';
+import { UserIpApprovedResponse } from './types/users/user-ip-approved-response';
 
 export const defaultPageSize: number = 40;
 
@@ -289,5 +290,29 @@ export class ClientService extends ApiImplementation {
 
   deleteAnnouncementByUuid(uuid: string) {
     return this.http.delete<Response>(`/admin/announcements/${uuid}`);
+  }
+
+  // TODO proper pagination
+  // legacy website didn't do it, so don't do it here either, for now...
+  getUnverifiedGameIpAddresses() {
+    return this.http.get<ListWithData<UserIpUnverifiedResponse>>(`/verificationRequests?skip=0&count=10`);
+  }
+
+  getApprovedGameIpAddresses() {
+    return this.http.get<ListWithData<UserIpApprovedResponse>>(`/verifiedIps?skip=0&count=10`);
+  }
+
+  // Below 3 endpoints expect the request body to only be the IP address value, not in a JSON object
+
+  removeApprovedGameIpAddress(ipAddress: string) {
+    return this.http.delete<Response>(`/removeVerifiedIp`, {body: ipAddress});
+  }
+
+  denyUnverifiedGameIpAddress(ipAddress: string) {
+    return this.http.put<Response>(`/verificationRequests/deny`, ipAddress);
+  }
+
+  approveUnverifiedGameIpAddress(ipAddress: string) {
+    return this.http.put<Response>(`/verificationRequests/approve`, ipAddress);
   }
 }

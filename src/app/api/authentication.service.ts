@@ -12,6 +12,7 @@ import { AuthRefreshRequest } from "./types/auth/auth-refresh-request";
 import { RefreshApiResponse } from "./refresh-api-response";
 import { Router } from "@angular/router";
 import { ProfileUpdateRequest } from "./types/users/profile-update-request";
+import { GameAuthenticationUpdateRequest } from "./types/users/game-authentication-update-request";
 
 @Injectable({
     providedIn: 'root'
@@ -164,7 +165,76 @@ export class AuthenticationService extends ApiImplementation {
                 this.user.next(response);
                 this.tokenStorage.SetStoredUser(response);
             }
-        })
+        });
+    }
+
+    public UpdateGameAuthSettings(data: GameAuthenticationUpdateRequest): void {
+        this.http.patch<ExtendedUser>("/users/me", data).subscribe({
+            error: error => {
+                const apiError: RefreshApiError | undefined = error.error?.error;
+                this.bannerService.warn("Failed to update your game auth settings", apiError == null ? error.message : apiError.message);
+            },
+            next: response => {
+                this.bannerService.success("Authentication Settings updated!", "Your game authentication settings were successfully updated! Happy gaming!");
+
+                // Update local user data
+                this.user.next(response);
+                this.tokenStorage.SetStoredUser(response);
+            }
+        });
+    }
+
+    public UpdateEmailAddress(newEmailAddress: string): void {
+        this.http.patch<ExtendedUser>("/users/me", {emailAddress: newEmailAddress}).subscribe({
+            error: error => {
+                const apiError: RefreshApiError | undefined = error.error?.error;
+                this.bannerService.warn("Failed to update your account", apiError == null ? error.message : apiError.message);
+            },
+            next: response => {
+                const message: string = response.emailAddressVerified
+                    ? "Your email address was successfully updated, and you don't need to verify it, as it seems to already be verified!"
+                    : "Your email address was successfully updated, but now you need to verify it, otherwise you may not upload any UGC! Check your inbox, otherwise use the Resend button below!";
+
+                this.bannerService.success("Email address updated!", message);
+
+                // Update local user data
+                this.user.next(response);
+                this.tokenStorage.SetStoredUser(response);
+            }
+        });
+    }
+
+    public RequestEmailAddressVerificationEmail(): void {
+        this.http.post<Response>("/verify/resend", null).subscribe({
+            error: error => {
+                const apiError: RefreshApiError | undefined = error.error?.error;
+                this.bannerService.warn("Failed to request a new verification email", apiError == null ? error.message : apiError.message);
+            },
+            next: _ => {
+                let successShown: boolean = false
+                this.user.subscribe((user) => {
+                    if (user && !successShown) {
+                        this.bannerService.success("Email address verification email was requested!", "An email was sent to '" + user.emailAddress + "'! "
+                            + "Check your inbox, or your spam folder. If you still don't see an email, ensure you typed your address correctly, otherwise ask an admin for help!");
+
+                        successShown = true;
+                    }
+                });
+            }
+        });
+    }
+
+    public RequestPasswordResetEmail(emailAddress: string): void {
+        this.http.put<Response>("/sendPasswordResetEmail", {emailAddress: emailAddress}).subscribe({
+            error: error => {
+                const apiError: RefreshApiError | undefined = error.error?.error;
+                this.bannerService.warn("Failed to request a password reset email", apiError == null ? error.message : apiError.message);
+            },
+            next: _ => {
+                this.bannerService.success("Password reset email was requested!", "An email was sent to '" + emailAddress + "'! "
+                    + "Check your inbox, or your spam folder. If you still don't see an email, ask an admin for help!");
+            }
+        });
     }
 
     public UpdateUserAvatar(hash: string): void {
@@ -180,6 +250,22 @@ export class AuthenticationService extends ApiImplementation {
                 this.user.next(response);
                 this.tokenStorage.SetStoredUser(response);
             }
-        })
+        });
+    }
+
+    public DeleteAccount(passwordSha512: string): void {
+        this.http.delete<ExtendedUser>("/users/me", {body: {passwordSha512: passwordSha512}}).subscribe({
+            error: error => {
+                const apiError: RefreshApiError | undefined = error.error?.error;
+                this.bannerService.error("Account deletion failed", apiError == null ? error.message : apiError.message);
+            },
+            next: response => {
+                this.bannerService.success("User updated!", "Your account has been successfully deleted. Goodbye. Keep in mind you won't be able to reclaim this name anymore!");
+
+                // Update local user data
+                this.user.next(undefined);
+                this.ResetStoredInformation();
+            }
+        });
     }
 }

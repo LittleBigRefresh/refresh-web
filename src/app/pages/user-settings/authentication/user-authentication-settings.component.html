@@ -1,0 +1,216 @@
+<app-page-title />
+@if (ownUser) {
+    <div class="flex flex-col gap-y-4">
+        <div class="mb-4">
+            <p>This page allows you to do non-profile changes to your account, such as managing what game authentication methods you'd like to use.</p>
+            <p>
+                For profile and server-side game preference settings, such as whether to hide modded levels in-game, check out
+                <app-router-link class="mt-4" routerLink="/settings/profile">the Profile Settings page.</app-router-link>
+            </p>
+        </div>
+
+        <app-two-pane-layout>
+            <app-container class="w-full mb-4">
+                <app-pane-title>
+                    <p>
+                        Change Email Address
+                    </p>
+                </app-pane-title>
+
+                <app-divider />
+                
+                <div class="flex flex-col gap-y-2">
+                    <p>Here you can update your email address if you want to change it. Note that your new address would likely be marked as unverified, meaning you'd have to verify it before you can upload any UGC again!</p>
+                    <br>
+
+                    <p>Your current email address: <b class="word-wrap-and-break">{{ ownUser.emailAddress ?? 'None' }}</b></p>
+                    <br>
+                    
+                    <app-textbox label="Enter the new email address you'd like to use" [icon]="faEnvelope" [form]="form" ctrlName="emailAddress" placeholder="your-new-email@example.com" />
+                    
+                    <!-- TODO only enable if email address was changed -->
+                    <div class="flex flex-row flex-wrap gap-x-2 gap-y-2">
+                        <app-button text="Discard changes" [enabled]="wasEmailAddressEdited"
+                            [icon]="faCancel" color="bg-red" (click)="discardNewEmailAddress()" />
+
+                        <app-button text="Update email address" [enabled]="wasEmailAddressEdited && form.controls.emailAddress.getRawValue().length > 0"
+                                [icon]="faFloppyDisk" color="bg-primary" (click)="toggleEmailAddressEditDialog(true)" />
+                    </div>
+                </div>
+            </app-container>
+
+            <app-container class="w-full mb-4">
+                <app-pane-title>
+                    <p>
+                        Email Verification/Password Reset
+                    </p>
+                </app-pane-title>
+
+                <app-divider />
+                
+                <div class="flex flex-col gap-y-4">
+                    <p>Here you can request a verification email to be sent to your new email address if your current email address is unverified, and request a password reset email to be sent to your current email address if you want to change it.</p>
+                    <br>
+
+                    <p>Your current email address is <b>{{ ownUser.emailAddressVerified ? 'Verified' : 'Unverified' }}</b></p>
+                    <br>
+
+                    <app-button class="min-w-full" [enabled]="!ownUser.emailAddressVerified" text="Send email address verification email" [icon]="faEnvelope" color="bg-primary" (click)="requestEmailAddressVerificationEmail()" />
+                    <app-button class="min-w-full" text="Send reset password email" [icon]="faKey" color="bg-primary" (click)="togglePasswordResetDialog(true)" />
+                </div>
+            </app-container>
+
+            <app-container class="w-full mb-4">
+                <app-pane-title>
+                    <p>
+                        Placeholder
+                    </p>
+                </app-pane-title>
+
+                <app-divider />
+                
+                <div class="flex flex-col gap-y-2">
+                    <p>Maybe we could put 2FA settings here, once Refresh supports it?</p>
+                </div>
+            </app-container>
+
+            <app-container class="w-full mb-4">
+                <app-pane-title>
+                    <p>
+                        Allowed Game Login Methods
+                    </p>
+                </app-pane-title>
+                <app-divider />
+                <div>
+                    <app-checkbox (change)="checkGameSettingsChanges()" label="Allow primary login via PSN (PS3 / Vita / PSP)" [icon]="faGamepad" [form]="form" ctrlName="allowPsnAuth" />
+                    <app-checkbox (change)="checkGameSettingsChanges()" label="Allow primary login via RPCN (RPCS3 / RePlanet)" [icon]="faDesktop" [form]="form" ctrlName="allowRpcnAuth" />
+                    <app-checkbox (change)="checkGameSettingsChanges()" label="Allow secondary login via approved IP Addresses (incase primary login fails)" [icon]="faKey" [form]="form" ctrlName="allowIpAuth" />
+                    <!-- TODO Bluesphere, Shadnet options -->
+                    <div class="flex flex-row flex-wrap gap-x-2 gap-y-2 mt-2">
+                        <app-button text="Discard changes" [enabled]="hasPendingGameAuthChanges"
+                            [icon]="faCancel" color="bg-red" (click)="discardGameAuthChanges()" />
+
+                        <app-button text="Update game login settings" [enabled]="hasPendingGameAuthChanges"
+                                [icon]="faFloppyDisk" color="bg-primary" (click)="uploadGameAuthChanges()" />
+                    </div>
+                </div>
+            </app-container>
+
+            <app-container class="w-full mb-4">
+                <app-pane-title>
+                    <p>
+                        Unverified game IP Addresses
+                    </p>
+                </app-pane-title>
+
+                <app-divider />
+
+                <div class="flex flex-col gap-y-2">
+                    <div class="mb-2">
+                        <p>Here you can see all unapproved IP addresses which have failed to login as you in-game, while skipping PSN/RPCN/etc authentication.</p>
+                        <p>Note that such IP addresses will only show here if your 'Allow login via approved IP Addresses' option above was enabled while these IP addresses were trying to login.</p>
+                    </div>
+
+                    <app-dark-container>
+                        @if (loadingUnverifiedIpAddresses) {
+                            <p>Downloading unverified IP list... Please wait.</p>
+                        }
+                        @else if (unverifiedIpFetchErrorMessage) {
+                            <p class="text-xl"><b>Failed to download unverified IP address list!</b></p>
+                            <p>{{unverifiedIpFetchErrorMessage}}</p>
+                        }
+                        @else if (unverifiedIpAddresses.length <= 0) {
+                            <p>No unverified IP addresses, yet...</p>
+                        }
+                        @else {
+                            <div class="flex flex-col gap-y-3">
+                                @for (response of unverifiedIpAddresses; track response.ipAddress) {
+                                    <app-ip-unverified [data]="response" (onDenied)="removeIpAddressFromUnverified(response.ipAddress)" (onApproved)="moveIpAddressFromUnverifiedToApproved(response.ipAddress)" />
+                                }
+                            </div>
+                        }
+                    </app-dark-container>
+
+                    <app-button text="Refresh list" [icon]="faRefresh" color="bg-primary" [enabled]="!loadingUnverifiedIpAddresses" (click)="getUnverifiedIpAddresses()" />
+                </div>
+            </app-container>
+
+            <app-container class="w-full mb-4">
+                <app-pane-title>
+                    <p>
+                        Approved game IP Addresses
+                    </p>
+                </app-pane-title>
+
+                <app-divider />
+
+                <div class="flex flex-col gap-y-2">
+                    <div class="mb-2">
+                        <p>Here you can see all game IP addresses approved on your account, which may log in as you in-game even if primary authentication (e.g. login via PSN, RPCN etc) fails.</p>
+
+                        @if (!ownUser.allowIpAuthentication) {
+                            <p class="text-emphasized-primary">These IP addresses, although approved, may not bypass PSN/RPCN/etc login currently, because 'Allow login via approved IP Addresses' is not enabled for your account above!</p>
+                        }
+                    </div>
+
+                    <app-dark-container>
+                        @if (loadingApprovedIpAddresses) {
+                            <p>Downloading approved IP list... Please wait.</p>
+                        }
+                        @else if (approvedIpFetchErrorMessage) {
+                            <p class="text-xl"><b>Failed to download approved IP address list!</b></p>
+                            <p>{{approvedIpFetchErrorMessage}}</p>
+                        }
+                        @else if (approvedIpAddresses.length <= 0) {
+                            <p>No approved IP addresses, yet...</p>
+                        }
+                        @else {
+                            <div class="flex flex-col gap-y-3">
+                                @for (response of approvedIpAddresses; track response.ipAddress) {
+                                    <app-ip-approved [data]="response" (onUnapproved)="removeIpAddressFromApproved(response.ipAddress)" />
+                                }
+                            </div>
+                        }
+                    </app-dark-container>
+
+                    <app-button text="Refresh list" [icon]="faRefresh" color="bg-primary" [enabled]="!loadingApprovedIpAddresses" (click)="getApprovedIpAddresses()" />
+                </div>
+            </app-container>
+
+            <app-container>
+                <app-pane-title>
+                    <p>
+                        Other Things
+                    </p>
+                </app-pane-title>
+
+                <app-divider />
+
+                <div class="flex flex-col gap-y-2">
+                    <app-button text="Permanently Delete My Account" [icon]="faSkull" color="bg-red" (click)="goToAccountDeletionPage()" />
+                </div>
+            </app-container>
+        </app-two-pane-layout>
+
+        <app-router-link class="mt-4" routerLink="/settings/profile">Not what you were looking for? Check out the Profile Settings page!</app-router-link>
+    </div>
+
+    @defer (when showEmailAddressEditDialog) { @if (showEmailAddressEditDialog) {
+        <app-confirmation-dialog infoText="Do you really want to change your email address? Doing this will likely mark you as unverified, meaning you will have to verify your new email address before you may upload any UGC!"
+            (closeDialog)="toggleEmailAddressEditDialog(false)">
+            <app-button text="Cancel" [icon]="faSignOutAlt" color="bg-secondary" (click)="toggleEmailAddressEditDialog(false)" />
+            <app-button text="Change address!" [icon]="faFloppyDisk" color="bg-primary" (click)="uploadNewEmailAddress()" />
+        </app-confirmation-dialog>
+    }}
+
+    @defer (when showPasswordResetDialog) { @if (showPasswordResetDialog) {
+        <app-confirmation-dialog infoText="Do you really want to send a new password reset email to your inbox?"
+            (closeDialog)="togglePasswordResetDialog(false)">
+            <app-button text="Cancel" [icon]="faSignOutAlt" color="bg-secondary" (click)="togglePasswordResetDialog(false)" />
+            <app-button text="Send Reset Email!" [icon]="faEnvelope" color="bg-primary" (click)="requestPasswordResetEmail()" />
+        </app-confirmation-dialog>
+    }}
+}
+@else {
+    <p>You must be signed in to update your account settings!</p>
+}

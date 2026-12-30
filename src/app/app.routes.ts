@@ -106,6 +106,16 @@ export const routes: Routes = [
         data: {title: "Profile Settings"},
     },
     {
+        path: 'settings/account',
+        loadComponent: () => import('./pages/user-settings/authentication/user-authentication-settings.component').then(x => x.UserAuthenticationSettingsComponent),
+        data: {title: "Account Settings"},
+    },
+    {
+        path: 'settings/delete',
+        loadComponent: () => import('./pages/user-settings/deletion/user-deletion.component').then(x => x.UserDeletionComponent),
+        data: {title: "Account Deletion"},
+    },
+    {
         path: 'u/:uuid/settings',
         loadComponent: () => import('./pages/user-settings/admin/admin-user-settings.component').then(x => x.AdminUserSettingsComponent),
         data: {title: "User Settings (Moderation)"},
