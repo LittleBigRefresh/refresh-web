@@ -1,72 +1,118 @@
 import { Component, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
-import {ClientService} from "../../api/client.service";
-import { PageTitleComponent } from "../../components/ui/text/page-title.component";
-import { ExtendedUser } from '../../api/types/users/extended-user';
-import { AuthenticationService } from '../../api/authentication.service';
-import { UserRoles } from '../../api/types/users/user-roles';
-import { BannerService } from '../../banners/banner.service';
-import { Instance } from '../../api/types/instance';
-import { Statistics } from '../../api/types/statistics';
-import { RefreshApiError } from '../../api/refresh-api-error';
-import { blockedFlagsAsString } from '../../api/types/asset-config-flags';
-import { DividerComponent } from "../../components/ui/divider.component";
-import { FormControl, FormGroup } from '@angular/forms';
-import { AnnouncementComponent } from "../../components/items/announcement.component";
-import { Announcement } from '../../api/types/announcement';
-import { faBullhorn, faPaperPlane, faPencil, faSignOutAlt, faTrash } from '@fortawesome/free-solid-svg-icons';
-import { TextboxComponent } from "../../components/ui/form/textbox.component";
-import { TextAreaComponent } from "../../components/ui/form/textarea.component";
-import { ButtonComponent } from "../../components/ui/form/button.component";
-import { DomSanitizer, SafeUrl } from '@angular/platform-browser';
-import { RouterLink } from "@angular/router";
-import { TwoPaneLayoutComponent } from "../../components/ui/layouts/two-pane-layout.component";
-import { ContainerComponent } from "../../components/ui/container.component";
-import { PaneTitleComponent } from "../../components/ui/text/pane-title.component";
-import { ConfirmationDialogComponent } from "../../components/ui/confirmation-dialog.component";
+import { QueuedRegistration } from '../../../api/types/users/queued-registration';
+import { ClientService, defaultPageSize } from '../../../api/client.service';
+import { AuthenticationService } from '../../../api/authentication.service';
+import { ExtendedUser } from '../../../api/types/users/extended-user';
+import { ListWithData } from '../../../api/list-with-data';
+import { defaultListInfo } from '../../../api/refresh-api-list-info';
+import { RefreshApiError } from '../../../api/refresh-api-error';
+import { InfiniteScrollerComponent } from '../../../components/ui/infinite-scroller.component';
+import { ContainerComponent } from '../../../components/ui/container.component';
+import { QueuedRegistrationComponent } from '../../../components/items/queued-registration.component';
+import { ResponsiveGridComponent } from '../../../components/ui/responsive-grid.component';
+import { UserRoles } from '../../../api/types/users/user-roles';
+import { PageTitleComponent } from '../../../components/ui/text/page-title.component';
+import { ConfirmationDialogComponent } from '../../../components/ui/confirmation-dialog.component';
+import { faSignOutAlt, faTrash } from '@fortawesome/free-solid-svg-icons';
+import { ButtonComponent } from '../../../components/ui/form/button.component';
+import { ContainerHeaderComponent } from '../../../components/ui/container-header.component';
 
 @Component({
     selector: 'app-queued-registrations-listing',
     imports: [
-    PageTitleComponent,
-    DividerComponent,
-    AnnouncementComponent,
-    TextboxComponent,
-    TextAreaComponent,
-    ButtonComponent,
-    RouterLink,
-    TwoPaneLayoutComponent,
+    InfiniteScrollerComponent,
     ContainerComponent,
-    PaneTitleComponent,
-    ConfirmationDialogComponent
+    QueuedRegistrationComponent,
+    ResponsiveGridComponent,
+    PageTitleComponent,
+    ConfirmationDialogComponent,
+    ButtonComponent,
+    ContainerHeaderComponent
 ],
     changeDetection: ChangeDetectionStrategy.Eager,
     templateUrl: './queued-registrations-listing.component.html'
 })
 export class QueuedRegistrationsListingComponent {
-  registrations: AdminQueuedRegistration[] | undefined;
+    registrations: ListWithData<QueuedRegistration> = {
+        data: [],
+        listInfo: defaultListInfo,
+    };
+    ownUser: ExtendedUser | undefined;
+    loadErrorMessage: string | undefined;
+    isLoading: boolean = false;
+    showDeleteAllPrompt: boolean = true;
+    deleteAllErrorMessage: string | undefined;
 
-  constructor(private apiClient: ApiClient, private adminService: AdminService) {
-  }
+    constructor(private client: ClientService, private auth: AuthenticationService, private cd: ChangeDetectorRef) {
 
-  ngOnInit() {
-      this.adminService.AdminGetQueuedRegistrations().subscribe((data) => {
-          this.registrations = data.items;
-      });
-  }
+    }
 
-  remove(registration: AdminQueuedRegistration): void {
-      this.adminService.AdminRemoveQueuedRegistration(registration);
-      this.ngOnInit();
-  }
+    ngOnInit() {
+        this.auth.user.subscribe(user => {
+            if (user) {
+                this.ownUser = user;
+                this.cd.detectChanges();
+            }
+        });
+    }
 
-  clearAll(): void {
-      this.adminService.AdminRemoveAllQueuedRegistrations();
-      this.ngOnInit();
-  }
+    loadData() {
+        if (!this.ownUser) return;
 
-  protected readonly faTrash = faTrash;
-  protected readonly faBullhorn = faBullhorn;
-  protected readonly faPencil = faPencil;
-  protected readonly faPaperPlane = faPaperPlane;
-  protected readonly faSignOutAlt = faSignOutAlt;
+        this.client.getQueuedRegistrations(this.registrations.listInfo.nextPageIndex, defaultPageSize) .subscribe({
+            error: error => {
+                const apiError: RefreshApiError | undefined = error.error?.error;
+                this.loadErrorMessage = apiError == null ? error.message : apiError.message;
+                
+                this.isLoading = false;
+                this.cd.detectChanges();
+            },
+            next: page => {
+                this.registrations.data = this.registrations.data.concat(page.data);
+                this.registrations.listInfo = page.listInfo;
+                
+                this.isLoading = false;
+                this.cd.detectChanges();
+            }
+        });
+    }
+
+    removeRegistration(uuid: string, username: string): void {
+        let newCurrentList: QueuedRegistration[] = [];
+        for (let registration of this.registrations.data) {
+            if (registration.registrationId !== uuid) newCurrentList.push(registration);
+        }
+
+        this.registrations.data = newCurrentList;
+        this.registrations.listInfo.totalItems--;
+        this.registrations.listInfo.nextPageIndex--;
+        this.cd.detectChanges();
+    }
+
+    toggleDeleteAllDialog(visibility: boolean) {
+        this.showDeleteAllPrompt = visibility;
+    }
+
+    deleteAllRegistrations(): void {
+        this.client.removeAllQueuedRegistrations().subscribe({
+            error: error => {
+                const apiError: RefreshApiError | undefined = error.error?.error;
+                this.deleteAllErrorMessage = apiError == null ? error.message : apiError.message;
+                
+                this.isLoading = false;
+                this.cd.detectChanges();
+            },
+            next: _ => {
+                this.registrations = {
+                    data: [],
+                    listInfo: defaultListInfo,
+                };
+                this.ngOnInit();
+            }
+        })
+    }
+
+    protected readonly faTrash = faTrash;
+    protected readonly faSignOutAlt = faSignOutAlt;
+    protected readonly userRoles = UserRoles;
 }

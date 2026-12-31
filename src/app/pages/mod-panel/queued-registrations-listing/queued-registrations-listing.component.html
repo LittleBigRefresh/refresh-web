@@ -1,18 +1,34 @@
-<div class="flex mb-5">
-  <div class="font-medium text-3xl w-full">{{registrations?.length}} Queued Registrations</div>
-  <div class="w-36 text-center">
-    <dangerous-button text="Clear All" [icon]="faTrash" (click)="clearAll()"></dangerous-button>
-  </div>
-</div>
+@if (!ownUser) {
+  <app-page-title />
+  <p>You must be signed in to view others' queued registrations.</p>
+}
+@else if (ownUser.role < userRoles.Moderator) {
+  <app-page-title />
+  <p>You must be a moderator (or higher) to view others' queued registrations.</p>
+}
+@else {
+  <app-container-header class="mb-4">
+    <app-button class="w-full" text="Delete ALL queued registrations" [icon]="faTrash" color="bg-red" (click)="toggleDeleteAllDialog(true)" />
+    <br>
+    <p>Currently queued registrations ({{ registrations.listInfo.totalItems }} in total):</p>
 
-<p *ngIf="(registrations?.length ?? 0) == 0">Nobody has sent any registration requests yet.</p>
+    <app-responsive-grid>
+      @for (registration of registrations.data; track registration.registrationId) {
+        <app-container>
+          <app-queued-registration [registration]="registration" />
+        </app-container>
+      }
+    </app-responsive-grid>
 
-<div *ngFor="let registration of registrations" class="bg-form-background rounded px-5 py-2.5 mb-2.5">
-  <div class="float-right cursor-pointer rounded-md bg-dangerous w-7 h-7 text-center" (click)="remove(registration)">
-    <fa-icon [icon]="faTrash"></fa-icon>
-  </div>
+    <app-infinite-scroller [isLoading]="this.isLoading" [listInfo]="this.registrations.listInfo" (loadData)="loadData()" />
 
-  <p class="text-xl font-bold">{{registration.username}}</p>
-  <p>{{registration.emailAddress}}</p>
-  <p-gentle>Expires <date [date]="registration.expiryDate"></date></p-gentle>
-</div>
+  </app-container-header>
+}
+
+
+@defer (when showDeleteAllPrompt) { @if (showDeleteAllPrompt) {
+  <app-confirmation-dialog [infoText]="'Do you really want to DELETE ALL queued registrations?'" (closeDialog)="toggleDeleteAllDialog(false)">
+    <app-button text="Spare" [icon]="faSignOutAlt" color="bg-secondary" (click)="toggleDeleteAllDialog(false)" />
+    <app-button text="Delete!" [icon]="faTrash" color="bg-red" (click)="deleteAllRegistrations()" />
+  </app-confirmation-dialog>
+}}
