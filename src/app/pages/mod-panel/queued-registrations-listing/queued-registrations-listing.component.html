@@ -8,6 +8,8 @@
 }
 @else {
   <app-container-header class="mb-4">
+    <app-page-title />
+
     <app-button class="w-full" text="Delete ALL queued registrations" [icon]="faTrash" color="bg-red" (click)="toggleDeleteAllDialog(true)" />
     @if (deleteAllErrorMessage) {
       <br>
