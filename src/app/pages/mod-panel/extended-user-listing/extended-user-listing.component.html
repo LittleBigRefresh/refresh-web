@@ -1,0 +1,32 @@
+<app-page-title />
+
+@if (!ownUser) {
+  <p>You must be signed in to view other users with extended info.</p>
+}
+@else if (ownUser.role < userRoles.Moderator) {
+  <p>You must be a moderator (or higher) to view users with extended info.</p>
+}
+@else {
+  <app-responsive-grid>
+    @for (user of users.data, track user.userId) {
+      <app-container>
+        <app-user-wrapper [user]="user">
+          <div class="flex flex-col gap-y-2">
+            <p class="italic">UUID: <code>{{ user.userId }}</code></p>
+            
+            <p class="text-gentle content-center">
+              {{ user.emailAddress ?? "none" }} (<b>{{ user.emailAddressVerified ? "Verified" : "Unverified" }}</b>)
+            </p>
+
+            @if (user.banExpiryDate) {
+              <p class="italic">Banned until {{ user.banExpiryDate }}</code></p>
+            }
+          </div>
+        </app-user-wrapper>
+      </app-container>
+    }
+  </app-responsive-grid>
+
+  <app-infinite-scroller [isLoading]="this.isLoading" [listInfo]="this.users.listInfo" (loadData)="loadData()" />
+}
+
