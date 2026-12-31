@@ -11,20 +11,18 @@
     <app-button class="w-full" text="Delete ALL queued registrations" [icon]="faTrash" color="bg-red" (click)="toggleDeleteAllDialog(true)" />
     <br>
     <p>Currently queued registrations ({{ registrations.listInfo.totalItems }} in total):</p>
-
-    <app-responsive-grid>
-      @for (registration of registrations.data; track registration.registrationId) {
-        <app-container>
-          <app-queued-registration [registration]="registration" />
-        </app-container>
-      }
-    </app-responsive-grid>
-
-    <app-infinite-scroller [isLoading]="this.isLoading" [listInfo]="this.registrations.listInfo" (loadData)="loadData()" />
-
   </app-container-header>
-}
 
+  <app-responsive-grid>
+    @for (registration of registrations.data; track registration.registrationId) {
+      <app-container>
+        <app-queued-registration [registration]="registration" (deleted)="removeRegistration(registration.registrationId)" />
+      </app-container>
+    }
+  </app-responsive-grid>
+
+  <app-infinite-scroller [isLoading]="this.isLoading" [listInfo]="this.registrations.listInfo" (loadData)="loadData()" />
+}
 
 @defer (when showDeleteAllPrompt) { @if (showDeleteAllPrompt) {
   <app-confirmation-dialog [infoText]="'Do you really want to DELETE ALL queued registrations?'" (closeDialog)="toggleDeleteAllDialog(false)">

@@ -40,7 +40,7 @@ export class QueuedRegistrationsListingComponent {
     ownUser: ExtendedUser | undefined;
     loadErrorMessage: string | undefined;
     isLoading: boolean = false;
-    showDeleteAllPrompt: boolean = true;
+    showDeleteAllPrompt: boolean = false;
     deleteAllErrorMessage: string | undefined;
 
     constructor(private client: ClientService, private auth: AuthenticationService, private cd: ChangeDetectorRef) {
@@ -58,6 +58,7 @@ export class QueuedRegistrationsListingComponent {
 
     loadData() {
         if (!this.ownUser) return;
+        this.isLoading = true;
 
         this.client.getQueuedRegistrations(this.registrations.listInfo.nextPageIndex, defaultPageSize) .subscribe({
             error: error => {
@@ -77,7 +78,7 @@ export class QueuedRegistrationsListingComponent {
         });
     }
 
-    removeRegistration(uuid: string, username: string): void {
+    removeRegistration(uuid: string): void {
         let newCurrentList: QueuedRegistration[] = [];
         for (let registration of this.registrations.data) {
             if (registration.registrationId !== uuid) newCurrentList.push(registration);
@@ -99,7 +100,6 @@ export class QueuedRegistrationsListingComponent {
                 const apiError: RefreshApiError | undefined = error.error?.error;
                 this.deleteAllErrorMessage = apiError == null ? error.message : apiError.message;
                 
-                this.isLoading = false;
                 this.cd.detectChanges();
             },
             next: _ => {
