@@ -1,0 +1,39 @@
+@if (!ownUser) {
+  <app-page-title />
+  <p>You must be signed in to view others' queued registrations.</p>
+}
+@else if (ownUser.role < userRoles.Moderator) {
+  <app-page-title />
+  <p>You must be a moderator (or higher) to view others' queued registrations.</p>
+}
+@else {
+  <app-container-header class="mb-4">
+    <app-page-title />
+
+    <app-button class="w-full" text="Delete ALL queued registrations" [icon]="faTrash" color="bg-red" (click)="toggleDeleteAllDialog(true)" />
+    @if (deleteAllErrorMessage) {
+      <br>
+      <p class="content-center text-emphasized-primary">Deleting all registrations failed: {{deleteAllErrorMessage}}</p>
+    }
+
+    <br>
+    <p>Currently queued registrations ({{ registrations.listInfo.totalItems }} in total):</p>
+  </app-container-header>
+
+  <app-responsive-grid>
+    @for (registration of registrations.data; track registration.registrationId) {
+      <app-container>
+        <app-queued-registration [registration]="registration" (deleted)="removeRegistration(registration.registrationId)" />
+      </app-container>
+    }
+  </app-responsive-grid>
+
+  <app-infinite-scroller [isLoading]="this.isLoading" [listInfo]="this.registrations.listInfo" (loadData)="loadData()" />
+}
+
+@defer (when showDeleteAllPrompt) { @if (showDeleteAllPrompt) {
+  <app-confirmation-dialog [infoText]="'Do you really want to DELETE ALL queued registrations?'" (closeDialog)="toggleDeleteAllDialog(false)">
+    <app-button text="Spare" [icon]="faSignOutAlt" color="bg-secondary" (click)="toggleDeleteAllDialog(false)" />
+    <app-button text="Delete!" [icon]="faTrash" color="bg-red" (click)="deleteAllRegistrations()" />
+  </app-confirmation-dialog>
+}}

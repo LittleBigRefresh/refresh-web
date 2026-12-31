@@ -4,13 +4,13 @@
   <br>
 
   <app-two-pane-layout>
-    <app-container class="w-full">
+    <app-container class="w-full mb-4">
       <app-pane-title>
         <a routerLink='/instance'>
           Instance
         </a>
       </app-pane-title>
-      <app-divider></app-divider>
+      <app-divider />
       <div>
         @if(instance != null) {
           <p>Software: <span class="italic">{{instance.softwareName}} ({{instance.softwareType}})</span></p>
@@ -27,13 +27,13 @@
         }
       </div>
     </app-container>
-    <app-container class="w-full">
+    <app-container class="w-full mb-4">
       <app-pane-title>
         <a routerLink='/instance'>
           Statistics
         </a>
       </app-pane-title>
-      <app-divider></app-divider>
+      <app-divider />
       <div>
         @if(statistics != null) {
           <p><a class="text-link hover:text-link-hover hover:underline" routerLink="/users">Registered users: {{statistics.totalUsers}}</a></p>
@@ -53,9 +53,31 @@
         }
       </div>
     </app-container>
-  </app-two-pane-layout>
 
-  <app-divider></app-divider>
+    <app-container class="w-full mb-4">
+      <app-pane-title>
+        <a routerLink='/moderation/users'>
+          Extended Users List
+        </a>
+      </app-pane-title>
+      <app-divider />
+      <div>
+        <p>TODO preview, for now use the full page</p>
+      </div>
+    </app-container>
+
+    <app-container class="w-full mb-4">
+      <app-pane-title>
+        <a routerLink='/moderation/queuedRegistrations'>
+          Queued Registrations
+        </a>
+      </app-pane-title>
+      <app-divider />
+      <div>
+        <p>TODO preview, for now use the full page</p>
+      </div>
+    </app-container>
+  </app-two-pane-layout>
 
   <p class="text-3xl font-bold pb-2">Announcements</p>
 

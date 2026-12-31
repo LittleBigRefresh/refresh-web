@@ -20,6 +20,7 @@ import { Asset } from './types/asset';
 import { Statistics } from './types/statistics';
 import { LevelUpdateRequest } from './types/levels/level-update-request';
 import { AdminUserUpdateRequest } from './types/users/admin-user-update-request';
+import { QueuedRegistration } from './types/users/queued-registration';
 import { ExtendedUser } from './types/users/extended-user';
 import { PunishUserRequest } from './types/moderation/punish-user-request';
 import { PlanetInfo } from './types/users/planet-info';
@@ -215,10 +216,6 @@ export class ClientService extends ApiImplementation {
     return this.http.patch<ExtendedUser>(`/admin/users/uuid/${uuid}`, data);
   }
 
-  getExtendedUserList(skip: number, count: number, params: Params | null = null) {
-    return this.http.get<ExtendedUser>(`/admin/users`, {params: this.setPageQuery(params, skip, count)});
-  }
-
   getUserPlanetDataByUuid(uuid: string) {
     return this.http.get<PlanetInfo>(`/admin/users/uuid/${uuid}/planets`);
   }
@@ -289,5 +286,21 @@ export class ClientService extends ApiImplementation {
 
   deleteAnnouncementByUuid(uuid: string) {
     return this.http.delete<Response>(`/admin/announcements/${uuid}`);
+  }
+
+  getQueuedRegistrations(skip: number = 0, count: number = defaultPageSize) {
+    return this.http.get<ListWithData<QueuedRegistration>>(`/admin/registrations`, {params: this.createPageQuery(skip, count)});
+  }
+
+  removeQueuedRegistrationByUuid(uuid: string) {
+    return this.http.delete<Response>(`/admin/registrations/${uuid}`);
+  }
+
+  removeAllQueuedRegistrations() {
+    return this.http.delete<Response>(`/admin/registrations`);
+  }
+
+  getExtendedUsersInCategory(category: string, skip: number = 0, count: number = defaultPageSize, params: Params | null = null) {
+    return this.http.get<ListWithData<ExtendedUser>>(`/admin/userCategories/${category}`, {params: this.setPageQuery(params, skip, count)});
   }
 }
