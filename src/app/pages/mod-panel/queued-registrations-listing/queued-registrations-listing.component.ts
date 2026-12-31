@@ -95,6 +95,7 @@ export class QueuedRegistrationsListingComponent {
     }
 
     deleteAllRegistrations(): void {
+        this.toggleDeleteAllDialog(false);
         this.client.removeAllQueuedRegistrations().subscribe({
             error: error => {
                 const apiError: RefreshApiError | undefined = error.error?.error;

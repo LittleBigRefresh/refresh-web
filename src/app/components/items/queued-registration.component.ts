@@ -28,6 +28,10 @@ import { QueuedRegistration } from '../../api/types/users/queued-registration';
 
         <!-- TODO allow app-date to format timestamps in the future -->
         <p class="text-gentle content-center">Expires: <b>{{registration.expiryDate}}</b></p>
+
+        @if (deletionErrorMessage) {
+            <p class="content-center text-emphasized-primary">Deletion failed: {{deletionErrorMessage}}</p>
+        }
     </div>
 
     @defer (when showDeletePrompt) { @if (showDeletePrompt) {
@@ -55,6 +59,7 @@ export class QueuedRegistrationComponent {
     }
 
     delete() {
+        this.toggleDeleteDialog(false);
         this.client.removeQueuedRegistrationByUuid(this.registration.registrationId).subscribe({
             error: error => {
                 const apiError: RefreshApiError | undefined = error.error?.error;

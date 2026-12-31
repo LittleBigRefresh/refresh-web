@@ -9,6 +9,11 @@
 @else {
   <app-container-header class="mb-4">
     <app-button class="w-full" text="Delete ALL queued registrations" [icon]="faTrash" color="bg-red" (click)="toggleDeleteAllDialog(true)" />
+    @if (deleteAllErrorMessage) {
+      <br>
+      <p class="content-center text-emphasized-primary">Deleting all registrations failed: {{deleteAllErrorMessage}}</p>
+    }
+
     <br>
     <p>Currently queued registrations ({{ registrations.listInfo.totalItems }} in total):</p>
   </app-container-header>
