@@ -4,7 +4,7 @@ import { ButtonComponent } from "../ui/form/button.component";
 import { UserWrapperComponent } from '../ui/text/wrappers/user-wrapper.component';
 import { UserStatisticsComponent } from './user-statistics.component';
 import { ExtendedUser } from '../../api/types/users/extended-user';
-import { Router } from '@angular/router';
+import { RouterLink } from '@angular/router';
 import { UserRoleComponent } from '../ui/info/user-role.component';
 
 @Component({
@@ -13,7 +13,8 @@ import { UserRoleComponent } from '../ui/info/user-role.component';
     ButtonComponent,
     UserWrapperComponent,
     UserStatisticsComponent,
-    UserRoleComponent
+    UserRoleComponent,
+    RouterLink
 ],
     changeDetection: ChangeDetectionStrategy.Eager,
     template: `
@@ -39,7 +40,9 @@ import { UserRoleComponent } from '../ui/info/user-role.component';
             <app-user-statistics [stats]="user.statistics" />
 
             <div class="flex flex-row flex-wrap gap-x-2 gap-y-2">
-                <app-button text="Moderate" [icon]="faPencil" color="bg-blue" (click)="this.router.navigate(['/u/', user.userId, 'settings'])" />
+                <a [routerLink]="'/u/' + user.userId + '/settings'">
+                    <app-button text="Moderate" [icon]="faPencil" color="bg-blue" />
+                </a>
             </div>
         </div>
     </app-user-wrapper>
@@ -47,10 +50,6 @@ import { UserRoleComponent } from '../ui/info/user-role.component';
 })
 export class UserExtendedPreviewComponent {
     @Input({required: true}) user: ExtendedUser = null!;
-
-    constructor(protected router: Router) {
-
-    }
     
     protected readonly faPencil = faPencil;
 }
