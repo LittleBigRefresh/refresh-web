@@ -140,6 +140,16 @@ export const routes: Routes = [
         loadComponent: () => import('./pages/mod-panel/mod-panel.component').then(x => x.ModPanelComponent),
         data: {title: "Moderation Panel"},
     },
+    {
+        path: 'moderation/users/newest',
+        loadComponent: () => import('./pages/mod-panel/extended-user-listing/extended-user-listing.component').then(x => x.ExtendedUserListingComponent),
+        data: {title: "Newest Users (Moderation Edition)"},
+    },
+    {
+        path: 'moderation/queuedRegistrations',
+        loadComponent: () => import('./pages/mod-panel/queued-registrations-listing/queued-registrations-listing.component').then(x => x.QueuedRegistrationsListingComponent),
+        data: {title: "Queued Registrations"},
+    },
     ...appendDebugRoutes(),
     // KEEP THIS ROUTE LAST! It handles pages that do not exist.
     {
