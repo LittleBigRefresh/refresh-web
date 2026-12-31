@@ -6,6 +6,8 @@ import { UserStatisticsComponent } from './user-statistics.component';
 import { ExtendedUser } from '../../api/types/users/extended-user';
 import { RouterLink } from '@angular/router';
 import { UserRoleComponent } from '../ui/info/user-role.component';
+import { DateComponent } from '../ui/info/date.component';
+import { UserStatusComponent } from '../ui/info/user-status.component';
 
 @Component({
     selector: 'app-user-extended-preview',
@@ -14,7 +16,9 @@ import { UserRoleComponent } from '../ui/info/user-role.component';
     UserWrapperComponent,
     UserStatisticsComponent,
     UserRoleComponent,
-    RouterLink
+    RouterLink,
+    DateComponent,
+    UserStatusComponent
 ],
     changeDetection: ChangeDetectionStrategy.Eager,
     template: `
@@ -30,6 +34,10 @@ import { UserRoleComponent } from '../ui/info/user-role.component';
                 <p class="text-gentle content-center">
                     {{ user.emailAddress ?? "none" }} (<b>{{ user.emailAddressVerified ? "Verified" : "Unverified" }}</b>)
                 </p>
+
+                <p class="text-gentle content-center mt-0.5">Registered <app-date [date]="user.joinDate" /></p>
+
+                <app-user-status [activeRoom]="user.activeRoom" [lastSeen]="user.lastLoginDate" class="block" />
 
                 @if (user.banExpiryDate) {
                     <!-- TODO allow app-date to format timestamps in the future -->
