@@ -1,28 +1,39 @@
-<app-page-title />
-
 @if (!ownUser) {
+  <app-page-title />
   <p>You must be signed in to view other users with extended info.</p>
 }
 @else if (ownUser.role < userRoles.Moderator) {
+  <app-page-title />
   <p>You must be a moderator (or higher) to view users with extended info.</p>
 }
 @else {
-  <app-responsive-grid>
-    @for (user of users.data, track user.userId) {
-      <app-container>
-        <app-user-wrapper [user]="user">
-          <div class="flex flex-col gap-y-2">
-            <p class="italic">UUID: <code>{{ user.userId }}</code></p>
-            
-            <p class="text-gentle content-center">
-              {{ user.emailAddress ?? "none" }} (<b>{{ user.emailAddressVerified ? "Verified" : "Unverified" }}</b>)
-            </p>
+  <app-container-header class="mb-4">
+    <app-page-title />
+    <br>
+    <p>Search user by email address (otherwise you will just see them sorted by newest):</p>
+    <app-textbox [icon]="faEnvelope" label="" placeholder="examlpe@example.com" [form]="form" ctrlName="emailAddressSearch" />
+  
+    <br>
+    <div class="flex flex-row flex-wrap gap-x-2 gap-y-2">
+      <app-button text="Clear search term" [icon]="faCancel" color="bg-red" [enabled]="form.controls.emailAddressSearch.getRawValue()!.length + lastSearchedEmailAddress.length > 0" (click)="clearEmailSearch()" />
+      <app-button text="Search!" [icon]="faSearch" color="bg-primary" [enabled]="form.controls.emailAddressSearch.getRawValue()!.length > 0" (click)="loadData()" />
+    </div>
 
-            @if (user.banExpiryDate) {
-              <p class="italic">Banned until {{ user.banExpiryDate }}</code></p>
-            }
-          </div>
-        </app-user-wrapper>
+    <br>
+    <p class="text-xl">
+      @if (lastSearchedEmailAddress.length <= 0) {
+        <span>Newest extended users (total {{ users.listInfo.totalItems }}):</span>
+      }
+      @else {
+        <span>Users with '{{ lastSearchedEmailAddress }}' in their email address (total {{ users.listInfo.totalItems }}):</span>
+      }
+    </p>
+  </app-container-header>
+
+  <app-responsive-grid>
+    @for (user of users.data; track user.userId) {
+      <app-container>
+        <app-user-extended-preview [user]="user" />
       </app-container>
     }
   </app-responsive-grid>

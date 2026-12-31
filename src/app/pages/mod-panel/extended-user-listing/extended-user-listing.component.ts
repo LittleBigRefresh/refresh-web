@@ -1,44 +1,36 @@
-import { Component, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
-import {ClientService, defaultPageSize} from "../../api/client.service";
-import { PageTitleComponent } from "../../components/ui/text/page-title.component";
-import { ExtendedUser } from '../../api/types/users/extended-user';
-import { AuthenticationService } from '../../api/authentication.service';
-import { UserRoles } from '../../api/types/users/user-roles';
-import { ResponsiveGridComponent } from '../../components/ui/responsive-grid.component';
-import { Statistics } from '../../api/types/statistics';
-import { RefreshApiError } from '../../api/refresh-api-error';
-import { blockedFlagsAsString } from '../../api/types/asset-config-flags';
-import { DividerComponent } from "../../components/ui/divider.component";
-import { FormControl, FormGroup } from '@angular/forms';
-import { AnnouncementComponent } from "../../components/items/announcement.component";
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component } from "@angular/core";
+import { PageTitleComponent } from "../../../components/ui/text/page-title.component";
+import { TextboxComponent } from "../../../components/ui/form/textbox.component";
+import { ButtonComponent } from "../../../components/ui/form/button.component";
+import { ContainerComponent } from "../../../components/ui/container.component";
+import { ResponsiveGridComponent } from "../../../components/ui/responsive-grid.component";
+import { ExtendedUser } from "../../../api/types/users/extended-user";
+import { ListWithData } from "../../../api/list-with-data";
+import { defaultListInfo } from "../../../api/refresh-api-list-info";
+import { AuthenticationService } from "../../../api/authentication.service";
+import { ClientService, defaultPageSize } from "../../../api/client.service";
+import { RefreshApiError } from "../../../api/refresh-api-error";
+import { InfiniteScrollerComponent } from "../../../components/ui/infinite-scroller.component";
 import { UserRoles } from "../../../api/types/users/user-roles";
-import { faBullhorn, faPaperPlane, faPencil, faSignOutAlt, faTrash } from '@fortawesome/free-solid-svg-icons';
-import { TextboxComponent } from "../../components/ui/form/textbox.component";
-import { TextAreaComponent } from "../../components/ui/form/textarea.component";
-import { ButtonComponent } from "../../components/ui/form/button.component";
-import { ListWithData } from '../../api/list-with-data';
-import { defaultListInfo } from '../../api/refresh-api-list-info';
-import { RouterLink } from "@angular/router";
-import { TwoPaneLayoutComponent } from "../../components/ui/layouts/two-pane-layout.component";
-import { ContainerComponent } from "../../components/ui/container.component";
-import { PaneTitleComponent } from "../../components/ui/text/pane-title.component";
-import { ConfirmationDialogComponent } from "../../components/ui/confirmation-dialog.component";
+import { ContainerHeaderComponent } from "../../../components/ui/container-header.component";
+import { FormControl, FormGroup } from "@angular/forms";
+import { Observable } from "rxjs";
+import { faCancel, faEnvelope, faSearch } from "@fortawesome/free-solid-svg-icons";
+import { Router } from "@angular/router";
+import { UserExtendedPreviewComponent } from "../../../components/items/user-extended-preview.component";
+
 
 @Component({
     selector: 'app-extended-user-listing',
     imports: [
     PageTitleComponent,
-    DividerComponent,
-    AnnouncementComponent,
     TextboxComponent,
-    TextAreaComponent,
     ButtonComponent,
-    RouterLink,
-    TwoPaneLayoutComponent,
     ContainerComponent,
-    PaneTitleComponent,
-    ConfirmationDialogComponent,
-    ResponsiveGridComponent
+    ResponsiveGridComponent,
+    InfiniteScrollerComponent,
+    ContainerHeaderComponent,
+    UserExtendedPreviewComponent
 ],
     changeDetection: ChangeDetectionStrategy.Eager,
     templateUrl: './extended-user-listing.component.html'
@@ -53,7 +45,13 @@ export class ExtendedUserListingComponent {
     ownUser: ExtendedUser | undefined;
     errorMessage: string | undefined;
 
-    constructor(private auth: AuthenticationService, private client: ClientService, private cd: ChangeDetectorRef) {
+    lastSearchedEmailAddress: string = "";
+
+    protected form = new FormGroup({
+        emailAddressSearch: new FormControl(""),
+    });
+
+    constructor(private auth: AuthenticationService, private client: ClientService, private cd: ChangeDetectorRef, protected router: Router) {
 
     }
 
@@ -66,13 +64,33 @@ export class ExtendedUserListingComponent {
         });
     }
 
+    clearEmailSearch() {
+        if (!this.ownUser) return;
+        this.form.controls.emailAddressSearch.setValue("");
+        this.loadData();
+    }
+
     loadData() {
         if (!this.ownUser) return;
 
         this.isLoading = true;
+        const emailAddress: string = this.form.controls.emailAddressSearch.getRawValue()!;
+
+        // If search term has changed, clear the entire listing. Will also show by newest again if search bar was cleared.
+        if (emailAddress !== this.lastSearchedEmailAddress) {
+            this.users = {
+                data: [],
+                listInfo: defaultListInfo,
+            };
+
+            this.lastSearchedEmailAddress = emailAddress;
+        }
         
-        // TODO re-implement caching, but in ClientService instead to make it easier to manage + more effective
-        this.client.getExtendedUsers(this.users.listInfo.nextPageIndex, defaultPageSize).subscribe({
+        const apiCall: Observable<ListWithData<ExtendedUser>> = emailAddress.length <= 0
+            ? this.client.getExtendedUsersInCategory("newest", this.users.listInfo.nextPageIndex, defaultPageSize)
+            : this.client.getExtendedUsersInCategory("searchAddress", this.users.listInfo.nextPageIndex, defaultPageSize, {"query": emailAddress});
+
+        apiCall.subscribe({
             error: error => {
                 const apiError: RefreshApiError | undefined = error.error?.error;
                 this.errorMessage = apiError == null ? error.message : apiError.message;
@@ -90,10 +108,8 @@ export class ExtendedUserListingComponent {
         });
     }
 
-    protected readonly faBullhorn = faBullhorn;
-    protected readonly faPencil = faPencil;
-    protected readonly faPaperPlane = faPaperPlane;
-    protected readonly faTrash = faTrash;
-    protected readonly faSignOutAlt = faSignOutAlt;
+    protected readonly faEnvelope = faEnvelope;
+    protected readonly faCancel = faCancel;
+    protected readonly faSearch = faSearch;
     protected readonly userRoles = UserRoles;
 }
