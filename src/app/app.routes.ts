@@ -141,9 +141,9 @@ export const routes: Routes = [
         data: {title: "Moderation Panel"},
     },
     {
-        path: 'moderation/users/newest',
+        path: 'moderation/users',
         loadComponent: () => import('./pages/mod-panel/extended-user-listing/extended-user-listing.component').then(x => x.ExtendedUserListingComponent),
-        data: {title: "Newest Users (Moderation Edition)"},
+        data: {title: "User Listing (Moderation Edition)"},
     },
     {
         path: 'moderation/queuedRegistrations',

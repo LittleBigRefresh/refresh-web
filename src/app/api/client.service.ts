@@ -216,10 +216,6 @@ export class ClientService extends ApiImplementation {
     return this.http.patch<ExtendedUser>(`/admin/users/uuid/${uuid}`, data);
   }
 
-  getExtendedUserList(skip: number, count: number, params: Params | null = null) {
-    return this.http.get<ExtendedUser>(`/admin/users`, {params: this.setPageQuery(params, skip, count)});
-  }
-
   getUserPlanetDataByUuid(uuid: string) {
     return this.http.get<PlanetInfo>(`/admin/users/uuid/${uuid}/planets`);
   }
@@ -304,7 +300,7 @@ export class ClientService extends ApiImplementation {
     return this.http.delete<Response>(`/admin/registrations`);
   }
 
-  getExtendedUsers(skip: number = 0, count: number = defaultPageSize) {
-    return this.http.delete<Response>(`/admin/registrations`, {params: this.createPageQuery(skip, count)});
+  getExtendedUsersInCategory(category: string, skip: number = 0, count: number = defaultPageSize, params: Params | null = null) {
+    return this.http.get<ListWithData<ExtendedUser>>(`/admin/userCategories/${category}`, {params: this.setPageQuery(params, skip, count)});
   }
 }
