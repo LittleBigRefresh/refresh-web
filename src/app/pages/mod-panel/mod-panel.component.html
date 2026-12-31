@@ -53,9 +53,33 @@
         }
       </div>
     </app-container>
-  </app-two-pane-layout>
 
-  <app-divider></app-divider>
+    <app-container class="w-full">
+      <app-pane-title>
+        <a routerLink='/instance'>
+          Extended Users List
+        </a>
+      </app-pane-title>
+      <app-divider />
+      <div>
+        <!-- TODO show preview -->
+        <p><a class="text-link hover:text-link-hover hover:underline" routerLink="/moderation/users">Go to page</a></p>
+      </div>
+    </app-container>
+
+    <app-container class="w-full">
+      <app-pane-title>
+        <a routerLink='/instance'>
+          Queued Registrations
+        </a>
+      </app-pane-title>
+      <app-divider />
+      <div>
+        <!-- TODO show preview -->
+        <p><a class="text-link hover:text-link-hover hover:underline" routerLink="/moderation/queuedRegistrations">Go to page</a></p>
+      </div>
+    </app-container>
+  </app-two-pane-layout>
 
   <p class="text-3xl font-bold pb-2">Announcements</p>
 
