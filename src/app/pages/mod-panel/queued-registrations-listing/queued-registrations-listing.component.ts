@@ -58,6 +58,7 @@ export class QueuedRegistrationsListingComponent {
 
     loadData() {
         if (!this.ownUser) return;
+        if (this.registrations.listInfo.totalItems > 0 && this.registrations.data.length >= this.registrations.listInfo.totalItems) return;
         this.isLoading = true;
 
         this.client.getQueuedRegistrations(this.registrations.listInfo.nextPageIndex, defaultPageSize) .subscribe({
